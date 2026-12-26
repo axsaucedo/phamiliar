@@ -1,0 +1,12 @@
+# e2d --in a folder with say.txt: the bubble comes and goes with the file
+wait 200
+expect text "hello"
+write say.txt second words
+wait 700
+expect text "second words"
+write say.txt
+wait 700
+expect no text "second words"
+drag ghost 700,500
+expect ghost at 700,500 60
+expect no hints

@@ -7,7 +7,7 @@ All of it ran on 2026-12-26 in Ghostty 1.4.0 with ph's own shader, a ph daemon o
 - **A picture over text works through ph's client.** A wrapper between Ghostty and ph adds the ghost between two whole sequences, with a z above the text. Dragged by (-670, -480) pixels it landed at exactly that place. A click on it left ph's focus alone, one beside it and one on its clear corner went to the pane under it.
 - **It survived** a popup, a zoom, a new tab, tmux inside of ph and the way back.
 - **A macOS window needs no permission** to find Ghostty and follow it. It followed a window of ours that moved, shrank and hid. The app in front stayed the same.
-- **ph's feed is enough to make it speak.** A row that was blocked with a question put that question in the bubble, and closing the row emptied it.
+- **ph's feed is enough to make it speak.** A row that was blocked with a question put that question in the bubble, and closing the row emptied the file behind it. Round 2 found that the bubble itself stayed, and mended it.
 
 ## What broke, and what we know now
 
