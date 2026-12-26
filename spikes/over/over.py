@@ -176,8 +176,10 @@ def main():
                     tail = (tail + b)[-(1 << 16):]
                     k = tail.rfind(b"\x1b")
                     tail = tail[k:] if k >= 0 else b""
-                    if AGAIN.search(b):
-                        me.shown = {}
+                    if b"\x1b[?1049" in b or b"\x1bc" in b:
+                        me.sent, me.shown = set(), {}  # each of the terminal's two screens has pictures of its own
+                    elif AGAIN.search(b):
+                        me.shown = dict.fromkeys(me.shown)  # still to be taken away, and to be put again
                 elif e.ident == 0:
                     typed += os.read(0, 1 << 16)
                     keep = re.search(rb"\x1b\[<[\d;]*$", typed)  # a report of the mouse in two pieces

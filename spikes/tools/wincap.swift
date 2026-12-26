@@ -1,3 +1,4 @@
+// From ph's own spikes (looks-shader-2/tools), with one thing added: NUMBER,NUMBER records several windows together, over the first one's place.
 // Record ONE window (by CGWindowID) with ScreenCaptureKit and nothing else on screen.
 // usage: wincap <windowid> <seconds> <outdir>   writes outdir/f00000.jpg ... at up to 60 fps,
 // plus outdir/times.txt with one capture timestamp per frame (for frame pacing).
@@ -7,7 +8,7 @@ import CoreImage
 import CoreMedia
 
 let args = CommandLine.arguments
-let wid = CGWindowID(UInt32(args[1])!)
+let wids = args[1].split(separator: ",").map { CGWindowID(UInt32($0)!) }, wid = wids[0]
 let secs = Double(args[2])!
 let times_only = args.count > 4   // any 4th argument: up to 120 fps, timestamps only
 let out = URL(fileURLWithPath: args[3])
@@ -37,11 +38,13 @@ let sem = DispatchSemaphore(value: 0)
 Task {
     let content = try await SCShareableContent.excludingDesktopWindows(false, onScreenWindowsOnly: false)
     guard let win = content.windows.first(where: { $0.windowID == wid }) else { print("window not found"); exit(1) }
-    let filter = SCContentFilter(desktopIndependentWindow: win)
+    let several = wids.count > 1, screen = content.displays.first { $0.frame.contains(CGPoint(x: win.frame.midX, y: win.frame.midY)) } ?? content.displays[0]
+    let filter = several ? SCContentFilter(display: screen, including: content.windows.filter { wids.contains($0.windowID) }) : SCContentFilter(desktopIndependentWindow: win)
     let cfg = SCStreamConfiguration()
     cfg.width = Int(win.frame.width * 2); cfg.height = Int(win.frame.height * 2)
     cfg.minimumFrameInterval = CMTime(value: 1, timescale: times_only ? 120 : 60)
     cfg.showsCursor = false
+    if several { cfg.sourceRect = win.frame.offsetBy(dx: -screen.frame.minX, dy: -screen.frame.minY) }
     let stream = SCStream(filter: filter, configuration: cfg, delegate: nil)
     try stream.addStreamOutput(sink, type: .screen, sampleHandlerQueue: DispatchQueue(label: "cap"))
     try await stream.startCapture()
