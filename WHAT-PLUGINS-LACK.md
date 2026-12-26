@@ -74,7 +74,7 @@ That is a good rule, and the plugin does not go round it. So today a click on th
 
 | | Today, with its own window | With the four pieces |
 |---|---|---|
-| Code | the feed, and about 240 lines of Swift that are compiled at the first start | the feed, much shorter |
+| Code | the feed, and about 200 lines of Swift that are compiled at the first start | the feed, much shorter |
 | At rest | about 1 to 2% of a core, since it looks ten times a second where the window is | nothing |
 | Where | only Ghostty on a Mac, and only the front window of it | each terminal that ph gives pictures to |
 | A click | hides the bubble | goes to the pane that waits |
