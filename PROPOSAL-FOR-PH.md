@@ -1,5 +1,7 @@
 # Proposal for ph: a ghost that floats over the panes
 
+**New since 19:10 GMT on 26 December:** the owner wants the ghost as a plugin. So ph should get the pieces below for any plugin, and not a ghost of its own. The plugin is written, and [what the plugin interface lacks](WHAT-PLUGINS-LACK.md) says which words it needs. The parts on the layer, the mouse, the shader and the costs hold as they are.
+
 For the session that builds ph. You need nothing else from this repository to begin. **The owner has not said yes yet.** Four questions wait for him ([part 9](#9-what-the-owner-still-decides)). This page says what to build if he does, and which parts his answers change.
 
 Places in ph's code are as of commit `a3472aac` of 26 December 2026. Look them up again, since ph moves fast.
@@ -178,7 +180,7 @@ These are the workflows of [spikes/over/changes.py](spikes/over/changes.py) and 
 
 | Question | What I recommend | If he says otherwise |
 |---|---|---|
-| 1. Build it into ph? | yes, after some days with the macOS window | nothing of this page is built, but part 8 stays |
+| 1. Give ph the pieces, so that the ghost is a plugin without a window of its own? | yes, after some days with the plugin as it is | the plugin stays as it is, with its macOS window, and part 8 stays |
 | 2. Speak only when somebody waits? | yes, and `ph say` for the exceptions | also the rows of what broke off and what is finished |
 | 3. A click leads to the pane that waits? | yes | a click hides and shows the bubble |
 | 4. One ghost for all of ph? | yes | one for each waiting pane: a place for each, and no dragging across the window |
