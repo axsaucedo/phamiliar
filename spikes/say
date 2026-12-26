@@ -1,0 +1,6 @@
+#!/bin/sh
+# Give the mascot something to say: say "p7 needs you". Without words the bubble goes away.
+# Every spike watches this one file, so any program or agent can write to it.
+F=${MASCOT_SAY:-$(cd "$(dirname "$0")/.." && pwd)/tmp/say.txt}
+mkdir -p "$(dirname "$F")"
+printf '%s' "$*" > "$F"

@@ -1,0 +1,18 @@
+flowchart TD
+    say["Any program or agent<br/>say 'p7 needs you'"]
+    pane["A program in a pane<br/>routes 1 and 2"]
+    ph["ph puts all panes<br/>into one screen of text"]
+    popup["A popup of ph<br/>route 3"]
+    wrap["The wrapper adds the ghost<br/>route 4"]
+    ghostty["Ghostty draws it,<br/>then ph's shader changes it"]
+    window["A window of macOS over it<br/>route 5"]
+    you["What you see"]
+    say --> pane
+    say --> wrap
+    say --> window
+    pane --> ph
+    popup --> ph
+    ph --> wrap
+    wrap --> ghostty
+    ghostty --> you
+    window --> you
