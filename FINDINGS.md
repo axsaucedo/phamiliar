@@ -22,7 +22,7 @@ Then, from any pane:
 spikes/say "I can hear you"
 ```
 
-**One thing I could not try:** your hand. I may not move your pointer, so all drags and clicks here were made by a program, in the same form as real ones. A minute of your own dragging is the test that is missing.
+**Two things I could not try.** I ran the window over a Ghostty of my own and not over yours, since that would have put it on your screen. And your hand: I may not move your pointer, so all drags and clicks here were made by a program, in the same form as real ones. A minute of your own dragging is the test that is missing.
 
 ## The idea, and the big choices
 
@@ -105,7 +105,7 @@ spikes/see over
 
 ![e2d](docs/pictures/e2d.gif)
 
-**2, e2d.** The nicest to write, 50 lines, with smooth motion. But a scene is one full picture, so nothing shows through. When you drag the ghost out of the pane, ph does not tell e2d that you let go. It then sticks at the edge and costs 44% of a core until you click again.
+**2, e2d.** The nicest to write, 40 lines, with smooth motion. But a scene is one full picture, so nothing shows through. When you drag the ghost out of the pane, ph does not tell e2d that you let go. It then sticks at the edge and costs 44% of a core until you click again.
 
 ![A popup of ph](docs/pictures/popup.png)
 
@@ -167,7 +167,7 @@ A terminal without the shader or without pictures shows no ghost and loses nothi
 
 - **Not tried:** your real hand, a resize with the wrapper, full screen, a second display, two windows on one ph, iTerm2.
 - **The agent that made the ghost speak was made up.** It went through ph's real way for such news, but no real Claude or Codex was behind it.
-- **The spikes are trials and not products.** The wrapper is about 200 lines of Python and the window about 220 lines of Swift.
+- **The spikes are trials and not products.** The wrapper is about 200 lines of Python and the window about 200 lines of Swift.
 
 ## Questions for you
 
