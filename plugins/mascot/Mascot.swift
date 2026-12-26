@@ -1,14 +1,15 @@
 // Mascot [--pid PID]: the ghost in a see-through macOS window of its own, over a window of Ghostty, which it follows.
 // It asks for no permission, is in no Dock and never takes the focus. Click: bubble away and back. Drag: move it.
-// Text comes from the same file as in the other spikes: spikes/say WORDS.
+// MASCOT_GHOST is the folder of its pictures. MASCOT_SAY is the file with its words, and MASCOT_WAITS, if there is one, a file whose
+// words come first. MASCOT_AT is the file that keeps its place.
 import AppKit
 
-let root = URL(fileURLWithPath: CommandLine.arguments[0]).resolvingSymlinksInPath().deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
 let env = ProcessInfo.processInfo.environment
-let sayFile = env["MASCOT_SAY"] ?? root.appendingPathComponent("tmp/say.txt").path
-let frames = (0..<24).compactMap { NSImage(contentsOfFile: root.appendingPathComponent(String(format: "spikes/common/ghost/%02d.png", $0)).path) }
+let ghosts = env["MASCOT_GHOST"] ?? "ghost", atFile = env["MASCOT_AT"]
+let sayFiles = [env["MASCOT_WAITS"], env["MASCOT_SAY"] ?? "say.txt"].compactMap { $0 }
+let frames = (0..<24).compactMap { NSImage(contentsOfFile: String(format: "%@/%02d.png", ghosts, $0)) }
 let only = CommandLine.arguments.firstIndex(of: "--pid").flatMap { Int(CommandLine.arguments[$0 + 1]) }
-guard frames.count == 24 else { print("no frames in spikes/common/ghost beside \(root.path)"); exit(1) }
+guard frames.count == 24 else { print("no pictures in \(ghosts)"); exit(1) }
 
 struct Target { var id: Int, frame: CGRect }
 
@@ -77,7 +78,7 @@ final class App: NSObject, NSApplicationDelegate {
     let panel = NSPanel(contentRect: CGRect(x: 0, y: 0, width: 84, height: 84), styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
     let view = Ghost()
     var at = CGPoint(x: 0.93, y: 0.9)      // the middle of the ghost, in parts of Ghostty's window
-    var over: Target?, awake = Date(), motion: Timer?, watch: DispatchSourceFileSystemObject?
+    var over: Target?, awake = Date(), motion: Timer?, watch: [DispatchSourceFileSystemObject] = []
 
     func applicationDidFinishLaunching(_: Notification) {
         panel.isOpaque = false; panel.backgroundColor = .clear; panel.hasShadow = false; panel.hidesOnDeactivate = false
@@ -85,11 +86,15 @@ final class App: NSObject, NSApplicationDelegate {
         panel.contentView = view
         view.dropped = { [self] in dropped() }
         view.woken = { [self] in wake() }
-        try? FileManager.default.createDirectory(atPath: (sayFile as NSString).deletingLastPathComponent, withIntermediateDirectories: true)
-        if !FileManager.default.fileExists(atPath: sayFile) { FileManager.default.createFile(atPath: sayFile, contents: nil) }
-        let s = DispatchSource.makeFileSystemObjectSource(fileDescriptor: open(sayFile, O_EVTONLY), eventMask: [.write, .extend, .attrib]  /* to empty a file is only that */, queue: .main)
-        s.setEventHandler { [self] in say() }
-        s.resume(); watch = s
+        let kept = atFile.flatMap { try? String(contentsOfFile: $0, encoding: .utf8) }?.split(separator: " ").compactMap { Double($0) } ?? []
+        if kept.count == 2 { at = CGPoint(x: min(max(kept[0], 0), 1), y: min(max(kept[1], 0), 1)) }
+        for f in sayFiles {
+            try? FileManager.default.createDirectory(atPath: (f as NSString).deletingLastPathComponent, withIntermediateDirectories: true)
+            if !FileManager.default.fileExists(atPath: f) { FileManager.default.createFile(atPath: f, contents: nil) }
+            let s = DispatchSource.makeFileSystemObjectSource(fileDescriptor: open(f, O_EVTONLY), eventMask: [.write, .extend, .attrib]  /* to empty a file is only that */, queue: .main)
+            s.setEventHandler { [self] in say() }
+            s.resume(); watch.append(s)
+        }
         say()
         // Nobody tells a program without the accessibility permission that another's window moved, so we look: 10 times a second.
         let t = Timer(timeInterval: 0.1, repeats: true) { [self] _ in follow() }
@@ -132,7 +137,8 @@ final class App: NSObject, NSApplicationDelegate {
     }
 
     func say() {
-        view.text = ((try? String(contentsOfFile: sayFile, encoding: .utf8)) ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        let all = sayFiles.map { ((try? String(contentsOfFile: $0, encoding: .utf8)) ?? "").trimmingCharacters(in: .whitespacesAndNewlines) }
+        view.text = all.first { !$0.isEmpty } ?? ""
         view.open = true
         place(); wake()
     }
@@ -187,6 +193,7 @@ final class App: NSObject, NSApplicationDelegate {
         let g = view.ghost, f = panel.frame
         at = CGPoint(x: (f.minX + g.midX - o.frame.minX) / o.frame.width, y: (top - f.maxY + g.midY - o.frame.minY) / o.frame.height)
         at = CGPoint(x: min(max(at.x, 0), 1), y: min(max(at.y, 0), 1))
+        if let f = atFile { try? "\(at.x) \(at.y)".write(toFile: f, atomically: true, encoding: .utf8) }
         place()
     }
 }

@@ -28,11 +28,14 @@ def tool(name):
 
 
 class Stage:
-    def __init__(self, name, wrap=(), cols=130, rows=40, relay=True):
+    def __init__(self, name, wrap=(), cols=130, rows=40, relay=True, plugin=None):
         self.dir = ROOT / "tmp" / name
         shutil.rmtree(self.dir, ignore_errors=True)
         (self.dir / "home/stores").mkdir(parents=True)
         (self.dir / "room").mkdir()
+        if plugin:  # as a person would put it there: a link to its folder
+            (self.dir / "home/.ph/plugins").mkdir(parents=True)
+            (self.dir / "home/.ph/plugins" / plugin.name).symlink_to(plugin)
         self.say = self.dir / "say.txt"
         self.set = {"HOME": self.dir / "home", "PH_SOCK": self.dir / "s", "PH_DIR": self.dir / "home/.ph", "PH_STORES": self.dir / "home/stores", "PH_DEFAULT_CMD": "/bin/sh", "SHELL": "/bin/sh",
                     "PS1": "$ ", "LANG": "en_US.UTF-8", "PATH": "/usr/bin:/bin", "MASCOT_SAY": self.say, "MASCOT_PLACE": self.dir / "place.txt", **{k: v for k, v in os.environ.items() if k in ("MASCOT_REST",)}}
@@ -40,7 +43,8 @@ class Stage:
         self.env = self.set | {"TERM": "xterm-ghostty"}
         self.gh, self.wid = None, None
         self.log = open(self.dir / "daemon.err", "w")
-        self.daemon = subprocess.Popen([PH, "daemon", self.dir / "s", self.dir / "layout.json", self.dir / "log.jsonl"], env=self.env, stdout=self.log, stderr=self.log)
+        keep = self.dir / "home/.ph" if plugin else self.dir  # ph takes the folder of its layout for its own
+        self.daemon = subprocess.Popen([PH, "daemon", self.dir / "s", keep / "layout.json", keep / "log.jsonl"], env=self.env, stdout=self.log, stderr=self.log)
         for _ in range(200):
             if (self.dir / "s").exists(): break
             time.sleep(0.05)

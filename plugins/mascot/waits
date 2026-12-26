@@ -1,0 +1,56 @@
+#!/usr/bin/python3
+"""The ghost at home: who waits, and Enter goes there. ph lets a plugin move you only from its own pane, so this is where a click would lead."""
+import base64, json, os, pathlib, select, subprocess, sys, termios, tty
+
+HERE, PH = pathlib.Path(__file__).resolve().parent, os.environ["PH_BIN"]
+HIDDEN = pathlib.Path(os.environ["PH_DIR"]) / "plugins-data" / os.environ["PH_PLUGIN"] / "hidden"
+# The numbers of rows and columns in a picture made of characters, as the kitty graphics protocol has them.
+MARKS = [chr(n) for n in (0x305, 0x30D, 0x30E, 0x310, 0x312, 0x33D, 0x33E, 0x33F, 0x346, 0x34A)]
+
+
+def picture():
+    data = base64.b64encode((HERE / "ghost/00.png").read_bytes()).decode()
+    for k in range(0, len(data), 4096):
+        sys.stdout.write(f"\x1b_G{'a=T,U=1,f=100,i=1,c=10,r=5,' if k == 0 else ''}q=2,m={int(k + 4096 < len(data))};{data[k:k + 4096]}\x1b\\")
+
+
+def show():
+    wide, high = os.get_terminal_size()
+    s = "\x1b[?2026h\x1b[H\x1b[J"
+    for r in range(5):
+        s += f"\x1b[{r + 2};3H\x1b[38;2;0;0;1m" + "".join(chr(0x10EEEE) + MARKS[r] + MARKS[c] for c in range(10)) + "\x1b[0m"
+    lines = [f"{'>' if i == at else ' '} {r.get('who') or r['pane']}: {r.get('needs') or r['message'] or r['kind']}" for i, r in enumerate(rows)] or ["Nobody waits for you."]
+    first = max(0, at - (high - 5))
+    for i, l in enumerate(lines[first:first + high - 4]):
+        bold = "\x1b[1m" if rows and first + i == at else ""
+        s += f"\x1b[{i + 2};15H{bold}{l[:max(1, wide - 16)]}\x1b[0m"
+    keys = f"Enter goes there   h {'shows' if HIDDEN.exists() else 'hides'} the ghost   q ends"
+    sys.stdout.write(s + f"\x1b[{high - 1};3H\x1b[2m{keys[:wide - 4]}\x1b[0m\x1b[?2026l"); sys.stdout.flush()
+
+
+def waiting():
+    done = subprocess.run([PH, "waiting", "--json"], stdout=subprocess.PIPE, text=True)
+    return [r for r in json.loads(done.stdout or "[]") if (r["state"] == "blocked" or r.get("needs")) and r["pane"]]
+
+
+was, at, rows = termios.tcgetattr(0), 0, waiting()
+tty.setcbreak(0)
+sys.stdout.write("\x1b[?1049h\x1b[?25l")
+picture()
+try:
+    while True:
+        at = max(0, min(at, len(rows) - 1))
+        show()
+        if not select.select([0], [], [], 2)[0]:
+            rows = waiting()
+            continue
+        k = os.read(0, 64)
+        if k in (b"q", b"\x1b", b""): break
+        if k in (b"j", b"\x1b[B", b"\x1bOB"): at += 1
+        if k in (b"k", b"\x1b[A", b"\x1bOA"): at -= 1
+        if k == b"h": HIDDEN.unlink() if HIDDEN.exists() else HIDDEN.touch()
+        if k in (b"\r", b"\n") and rows:
+            sys.exit(subprocess.run([PH, "focus", rows[at]["pane"]]).returncode)
+finally:
+    sys.stdout.write("\x1b[?25h\x1b[?1049l"); sys.stdout.flush()
+    termios.tcsetattr(0, termios.TCSADRAIN, was)
