@@ -87,7 +87,7 @@ final class App: NSObject, NSApplicationDelegate {
         view.woken = { [self] in wake() }
         try? FileManager.default.createDirectory(atPath: (sayFile as NSString).deletingLastPathComponent, withIntermediateDirectories: true)
         if !FileManager.default.fileExists(atPath: sayFile) { FileManager.default.createFile(atPath: sayFile, contents: nil) }
-        let s = DispatchSource.makeFileSystemObjectSource(fileDescriptor: open(sayFile, O_EVTONLY), eventMask: [.write, .extend], queue: .main)
+        let s = DispatchSource.makeFileSystemObjectSource(fileDescriptor: open(sayFile, O_EVTONLY), eventMask: [.write, .extend, .attrib]  /* to empty a file is only that */, queue: .main)
         s.setEventHandler { [self] in say() }
         s.resume(); watch = s
         say()

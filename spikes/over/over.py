@@ -13,6 +13,7 @@ import draw
 ROOT = HERE.parents[1]
 SAY = pathlib.Path(os.environ.get("MASCOT_SAY", ROOT / "tmp/say.txt"))
 PLACE = pathlib.Path(os.environ.get("MASCOT_PLACE", ROOT / "tmp/place.txt"))
+LOG = pathlib.Path(os.environ["MASCOT_LOG"]) if "MASCOT_LOG" in os.environ else None  # for a test: where it is
 FPS, REST = 12, float(os.environ.get("MASCOT_REST", 6))  # it moves for so long after something happened, then stands still
 IDS, BUBBLE = 0x2A0000, 0x2A0100  # ph's own pictures begin at 0x500000 and 0x600000
 
@@ -32,6 +33,7 @@ class Mascot:
         self.moved = False
         self.awake = time.time() + REST
         self.at = None
+        self.w = self.h = self.side = 0
         self.size()
         try:
             self.at = tuple(int(x) for x in PLACE.read_text().split())
@@ -40,12 +42,14 @@ class Mascot:
         self.at = self.kept(self.at or (self.w - self.side - 3 * self.cw, self.h - self.side - 3 * self.ch))
 
     def size(self):
+        was = (self.w - self.side, self.h - self.side) if self.at else None
         self.rows, self.cols, w, h = struct.unpack("HHHH", fcntl.ioctl(0, termios.TIOCGWINSZ, bytes(8)))
         self.cw, self.ch = (w // self.cols, h // self.rows) if w and h else (8, 16)
         self.w, self.h, self.side = self.cols * self.cw, self.rows * self.ch, 5 * self.ch
-        if self.at:
-            self.at = self.kept(self.at)
-        self.sent, self.shown = set(), {}
+        if was:  # as far across and down as before
+            self.at = self.kept(tuple(round(a / max(1, o) * n) for a, o, n in zip(self.at, was, (self.w - self.side, self.h - self.side))))
+        # All pictures again, in the new size of a cell, and the old ones away.
+        self.sent, self.shown = set(), dict.fromkeys(self.shown)
 
     def kept(self, at):
         return max(0, min(at[0], self.w - self.side - 1)), max(0, min(at[1], self.h - self.side - 1))
@@ -82,6 +86,8 @@ class Mascot:
         for i in self.shown.keys() - want.keys():
             out.append(f"\x1b_Ga=d,d=i,i={i},p=1,q=2\x1b\\".encode())
         self.shown = {i: at for i, (at, _) in want.items()}
+        if out and LOG:
+            LOG.write_text("%d %d %d %d %d %d" % (*self.at, self.side, self.cols, self.rows, BUBBLE in self.shown))
         return b"\x1b[?2026h\x1b7" + b"".join(out) + b"\x1b8\x1b[?2026l" if out else b""
 
     def send(self, i, im):
@@ -140,7 +146,7 @@ def main():
     me.say(SAY.read_text())
     kq = select.kqueue()
     ev = lambda f, what=select.KQ_FILTER_READ, **k: select.kevent(f, what, select.KQ_EV_ADD | select.KQ_EV_CLEAR * (what == select.KQ_FILTER_VNODE), **k)
-    kq.control([ev(0), ev(fd), ev(wake_r), ev(said, select.KQ_FILTER_VNODE, fflags=select.KQ_NOTE_WRITE | select.KQ_NOTE_EXTEND)], 0)
+    kq.control([ev(0), ev(fd), ev(wake_r), ev(said, select.KQ_FILTER_VNODE, fflags=select.KQ_NOTE_WRITE | select.KQ_NOTE_EXTEND | select.KQ_NOTE_ATTRIB)], 0)
     tail, typed, due = b"", b"", 0.0
     # Whether the program wants the mouse, in pixels or in cells, and whether the terminal gives us pixels. We always want those.
     wants_mouse = child_fine = fine = False
