@@ -141,8 +141,9 @@ def main():
     kq = select.kqueue()
     ev = lambda f, what=select.KQ_FILTER_READ, **k: select.kevent(f, what, select.KQ_EV_ADD | select.KQ_EV_CLEAR * (what == select.KQ_FILTER_VNODE), **k)
     kq.control([ev(0), ev(fd), ev(wake_r), ev(said, select.KQ_FILTER_VNODE, fflags=select.KQ_NOTE_WRITE | select.KQ_NOTE_EXTEND)], 0)
-    tail, typed, child_fine, wants_mouse, due, stat = b"", b"", False, False, 0.0, os.environ.get("MASCOT_STATS")
-    spent = 0
+    tail, typed, due = b"", b"", 0.0
+    # Whether the program wants the mouse, in pixels or in cells, and whether the terminal gives us pixels. We always want those.
+    wants_mouse = child_fine = fine = False
     tty.setraw(0)
     try:
         while True:
@@ -170,8 +171,7 @@ def main():
                             if mode == b"1016": child_fine = on
                             if mode == b"1006" and on: child_fine = False
                             if mode in (b"1000", b"1002", b"1003"): wants_mouse = on
-                            if mode in (b"1006", b"1016") and wants_mouse: b += b"\x1b[?1016h" if m.end() == len(b) else b""
-                            if mode in (b"1006", b"1016"): refine = True
+                            fine = fine and mode not in (b"1006", b"1016")
                     write(1, b)
                     tail = (tail + b)[-(1 << 16):]
                     k = tail.rfind(b"\x1b")
@@ -193,6 +193,9 @@ def main():
             # Not in the middle of something that the program prints.
             if tail and not WHOLE.match(tail):
                 continue
+            if wants_mouse and not fine:
+                write(1, b"\x1b[?1016h")
+                fine = True
             now = time.time()
             if now >= due and now < me.awake:
                 me.n, due = (me.n + 2) % draw.FRAMES, now + 1 / FPS

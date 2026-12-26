@@ -53,7 +53,7 @@ def bubble(text, size=26, wide=420, tail="right"):
     lean = foot if tail == "right" else -foot
     d.polygon([((x - foot * 0.7) * k, (h - 2) * k), ((x + foot * 0.7) * k, (h - 2) * k), ((x + lean) * k, (h + foot) * k - 1)], fill=255)
     from PIL import ImageFilter
-    inner = mask.filter(ImageFilter.MinFilter(2 * k + 1 | 1)).resize((w, h + foot), Image.LANCZOS)
+    inner = mask.filter(ImageFilter.MinFilter(4 * k + 1)).resize((w, h + foot), Image.LANCZOS)
     mask = mask.resize((w, h + foot), Image.LANCZOS)
     # The line runs from blue to pink, as the ghost does.
     a, m, b = (0, 176, 255), (168, 112, 255), (255, 94, 135)
