@@ -111,9 +111,14 @@ final class App: NSObject, NSApplicationDelegate {
             return "nobody"
         }
         let f = panel.frame, g = view.ghost
-        print("a click on the ghost goes to \(hit(NSPoint(x: f.minX + g.midX, y: f.minY + g.height / 2)))")
-        print("a click on its clear corner goes to \(hit(NSPoint(x: f.minX + g.minX + 3, y: f.minY + g.height - 3)))")
-        fflush(stdout)
+        let body = NSPoint(x: f.minX + g.midX, y: f.minY + g.height / 2), corner = NSPoint(x: f.minX + g.minX + 3, y: f.minY + g.height - 3)
+        pointer = body
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { [self] in print("a click on the ghost goes to \(hit(body))"); pointer = corner }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { [self] in print("a click on its clear corner goes to \(hit(corner))"); pointer = nil; fflush(stdout); drag() }
+    }
+
+    func drag() {
+        let g = view.ghost
         func hand(_ t: NSEvent.EventType, _ p: NSPoint) {
             panel.sendEvent(NSEvent.mouseEvent(with: t, location: p, modifierFlags: [], timestamp: 0, windowNumber: panel.windowNumber, context: nil, eventNumber: 0, clickCount: 1, pressure: 1)!)
         }
@@ -144,8 +149,21 @@ final class App: NSObject, NSApplicationDelegate {
         RunLoop.main.add(t, forMode: .common); motion = t
     }
 
+    /// Whether a place on the screen is on the ghost or its bubble. macOS gives a window every click in its box, clear or not,
+    /// so while the pointer is on nothing of ours the window lets the mouse through.
+    func ours(_ p: NSPoint) -> Bool {
+        let q = CGPoint(x: p.x - panel.frame.minX, y: panel.frame.maxY - p.y)
+        if view.bubble.contains(q) { return true }
+        guard view.ghost.contains(q) else { return false }
+        let k = CGFloat(solid.pixelsWide) / Ghost.side
+        return (solid.colorAt(x: Int((q.x - view.ghost.minX) * k), y: Int((q.y - view.ghost.minY) * k))?.alphaComponent ?? 0) > 0.15
+    }
+    var pointer: NSPoint?  // of a test
+    let solid = NSBitmapImageRep(data: frames[0].tiffRepresentation!)!
+
     func follow() {
         guard view.grabbed == nil else { return }
+        panel.ignoresMouseEvents = !ours(pointer ?? NSEvent.mouseLocation)
         let now = target()
         if now?.id != over?.id || now?.frame != over?.frame { over = now; place() }
         else if let o = over { panel.order(.above, relativeTo: o.id) }

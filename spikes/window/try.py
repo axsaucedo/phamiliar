@@ -16,7 +16,7 @@ with stage.Stage("w") as s:
         print("its window:", mine[0])
         film = s.film(f"{s.wid},{mine[0].split()[0]}")
         time.sleep(0.8); s.say.write_text("Hi. I float over your panes."); time.sleep(1.5)
-        m.send_signal(signal.SIGUSR1); time.sleep(2.2)
+        m.send_signal(signal.SIGUSR1); time.sleep(2.9)
         s.say.write_text("p7 needs you: may I run make release?"); time.sleep(2)
         print("film frames", s.filmed(film, out / "window.mp4"))
         print((s.dir / "mascot.log").read_text().strip())
