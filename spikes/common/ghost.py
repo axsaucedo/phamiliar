@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Draws the 24 frames of the ghost into spikes/common/ghost/. Run once; the frames are in git.
+"""Draws the 24 frames of the ghost into plugins/mascot/ghost/. Run once; the frames are in git.
 The figure is the owner's choice: candidate A of ph's branding/build.py, with its wave. New here: a clear ground, dark eyes
 (so that no text shows through them) and a thin dark rim, so that it stays readable over bright text."""
 import math, pathlib, re, subprocess, tempfile
@@ -25,9 +25,9 @@ def frame(t):
 <g transform="translate({8 * side:.2f} {10 * wave:.2f}) rotate({12 + 2 * side:.2f} 256 256)"><path d="{d}" fill="#0d0718" stroke="#0d0718" stroke-width="18" stroke-linejoin="round" opacity="0.75"/><path d="{d}" fill="url(#r)"/><g fill="#0d0718"><ellipse cx="270" cy="204" rx="23" ry="40"/><ellipse cx="348" cy="204" rx="23" ry="40"/></g></g></svg>'''
 
 
-(HERE / "ghost").mkdir(exist_ok=True)
+(HERE.parents[1] / "plugins/mascot/ghost").mkdir(exist_ok=True)
 with tempfile.TemporaryDirectory() as d:
     for i in range(FRAMES):
         f = pathlib.Path(d) / "f.svg"
         f.write_text(frame(i / FRAMES))
-        subprocess.run(["rsvg-convert", "-w", str(SIDE), str(f), "-o", str(HERE / f"ghost/{i:02}.png")], check=True)
+        subprocess.run(["rsvg-convert", "-w", str(SIDE), str(f), "-o", str(HERE.parents[1] / f"plugins/mascot/ghost/{i:02}.png")], check=True)

@@ -1,0 +1,75 @@
+#!/usr/bin/python3
+"""Keeps the ghost over the window of this ph, and tells it who waits. ph starts it and ends it, and the ghost with it."""
+import json, os, pathlib, subprocess, threading, time
+
+HERE = pathlib.Path(__file__).resolve().parent
+PH, DATA = os.environ["PH_BIN"], pathlib.Path(os.environ["PH_DIR"]) / "plugins-data" / os.environ["PH_PLUGIN"]
+WINDOW, SOURCE, WAITS = DATA / "Mascot", HERE / "Mascot.swift", DATA / "waits.txt"
+
+
+def out(*argv):
+    return subprocess.run(argv, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True).stdout
+
+
+def client():
+    """A window of this ph: the process of ph in it, and its Ghostty. ph does not say, so we look who is at the other end of its socket."""
+    ends, peers, pid, end = set(), [], 0, ""
+    for l in out("/usr/sbin/lsof", "-nP", "-a", "-U", "-c", "ph", "-F", "pdn").splitlines():
+        if l[0] == "p": pid = int(l[1:])
+        elif l[0] == "d": end = l[1:]
+        elif l[0] == "n" and l[1:].startswith("->"): peers.append((pid, l[3:]))
+        elif l[0] == "n" and os.path.realpath(l[1:]) == os.path.realpath(os.environ["PH_SOCK"]): ends.add(end)
+    up = {int(p): (int(pp), c) for p, pp, c in (l.split(None, 2) for l in out("/bin/ps", "-axo", "pid=,ppid=,comm=").splitlines())}
+    for pid, end in peers:
+        at = pid
+        while end in ends and at in up:
+            if up[at][1].endswith("/MacOS/ghostty"): return pid, at
+            at = up[at][0]
+
+
+def alive(pid):
+    try: os.kill(pid, 0)
+    except OSError: return False
+    return True
+
+
+def hear():
+    for line in ph.stdout:
+        if json.loads(line).get("event") in ("opened", "state", "closed"): news.set()
+    os._exit(1)  # ph has gone
+
+
+DATA.mkdir(parents=True, exist_ok=True)
+WAITS.write_text("")
+ph = subprocess.Popen([PH, "feed", os.environ["PH_PLUGIN"]], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
+news = threading.Event(); news.set()
+threading.Thread(target=hear, daemon=True).start()
+if not WINDOW.exists() or WINDOW.stat().st_mtime < SOURCE.stat().st_mtime:
+    print(json.dumps({"op": "entry", "text": "is built"}), file=ph.stdin, flush=True)
+    subprocess.run(["/usr/bin/swiftc", "-O", SOURCE, "-o", WINDOW], check=True)
+env = {**os.environ, "MASCOT_GHOST": str(HERE / "ghost"), "MASCOT_SAY": str(DATA / "say.txt"), "MASCOT_WAITS": str(WAITS), "MASCOT_AT": str(DATA / "place.txt")}
+window, mine, look, again, said, shown = None, 0, 0, 0, "", ""
+while True:
+    if news.wait(1) or time.time() > again:  # now and then without news too: ph sends none about the Mac itself
+        time.sleep(0.05)  # several at once are one
+        news.clear()
+        again = time.time() + 60
+        rows = [r for r in json.loads(out(PH, "waiting", "--json") or "[]") if r["state"] == "blocked" or r.get("needs")]
+        text = f"{rows[0].get('who') or rows[0]['pane'] or rows[0]['tab_name']} needs you: {rows[0].get('needs') or rows[0]['message'] or rows[0]['kind']}"[:300] if rows else ""
+        if len(rows) > 1: text += f" (and {len(rows) - 1} more)"
+        if text != said:
+            said = text
+            WAITS.write_text(text)
+        entry = f"{len(rows)} waiting" if rows else "quiet"
+        if entry != shown:
+            shown = entry
+            print(json.dumps({"op": "entry", "text": entry}), file=ph.stdin, flush=True)
+    hidden = (DATA / "hidden").exists()
+    if window and (hidden or window.poll() is not None or not alive(mine)):
+        window.kill(); window.wait(); window = None  # what ph starts has SIGTERM blocked
+    if not window and not hidden and time.time() > look:
+        look = time.time() + 3
+        found = client()
+        if found:
+            mine, ghostty = found
+            window = subprocess.Popen([WINDOW, "--pid", str(ghostty)], env=env)

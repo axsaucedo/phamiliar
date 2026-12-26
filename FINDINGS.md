@@ -8,9 +8,13 @@ This is a real Ghostty window with a ph of its own. An agent was made to ask som
 
 ## The answer in short
 
-**Build it into ph.** ph knows which agent waits, where the panes are and where the mouse is, so it can do this best. The hard parts are proven in the spikes.
+**It is a plugin of ph now.** You said on 26 December that it could be a project of its own and a good use of plugins. It is written and works in a ph of my own: ph starts it, it says who waits, `ph mascot "words"` makes it speak, and `C-a G` lists who waits, where Enter takes you there. It is not in your ph yet. [How to put it there](#the-ghost-as-a-plugin).
 
-**To have it before that, use the macOS window.** It works over your real ph as it is, and needs no permission from macOS. One command starts it and Ctrl C ends it:
+**ph should get four pieces for it.** Today the plugin brings a macOS window. If ph could float a picture itself, that window would not be needed, and a click could lead to the pane that waits. [What plugins lack](WHAT-PLUGINS-LACK.md) is the page for the session that builds them.
+
+**Why ph is the right place.** ph knows which agent waits, where the panes are and where the mouse is, so it can do this best. The hard parts are proven in the spikes.
+
+**To try it without a plugin, use the macOS window.** It works over your real ph as it is, and needs no permission from macOS. One command starts it and Ctrl C ends it:
 
 ```sh
 spikes/window/run
@@ -23,6 +27,23 @@ spikes/say "I can hear you"
 ```
 
 **Two things I could not try.** I ran the window over a Ghostty of my own and not over yours, since that would have put it on your screen. And your hand: I may not move your pointer, so all drags and clicks here were made by a program, in the same form as real ones. A minute of your own dragging is the test that is missing.
+
+## The ghost as a plugin
+
+![It speaks, an agent asks, and C-a G shows who waits](docs/pictures/plugin-row.png)
+
+These two commands put it into your staging copy, `ph --dev`, where your plugins are until you have reviewed them. I did not run them, since that copy is yours. It is a link, so nothing is copied:
+
+```sh
+ln -s plugins/mascot ~/.ph-dev/plugins/mascot
+ph-dev plugins restart mascot
+```
+
+The first start builds the window, which takes some seconds. End `spikes/window/run` first, or you have two ghosts. To take it out again, delete the link and restart the staging copy with `ph-dev restart`.
+
+**A click on it still only hides the bubble.** ph lets a plugin take you to another pane only after you typed in the plugin's own pane. That rule is good, so I did not go round it.
+
+**It follows the front window of Ghostty.** If you have ph in one window and something else in another, it stands over the one in front.
 
 ## The idea, and the big choices
 
@@ -186,10 +207,10 @@ A terminal without the shader or without pictures shows no ghost and loses nothi
 
 ## Questions for you
 
-1. **Shall the ghost be built into ph?**
-   - Yes: the session that builds ph gets [the proposal](PROPOSAL-FOR-PH.md), with the wrapper as the example of how it behaves.
-   - No: the macOS window stays as it is, a toy beside ph. It will never know a tab or a pane.
-   - I say yes, after a few days with the window. They show whether you want a companion at all.
+1. **Shall ph get the pieces, so that the ghost can be a plugin without a window of its own?** This was "shall it be built into ph" until you said plugin.
+   - Yes: ph lets a plugin float one picture with a bubble over all panes, and gives it the mouse. Other plugins can use that too. It is the first time that a plugin shows something outside of its own pane beside words.
+   - No: the plugin stays as it is, with its macOS window. It works, but only over Ghostty, and a click cannot lead anywhere.
+   - I say yes, after a few days with the plugin as it is. They show whether you want a companion at all.
 2. **Shall it speak only when somebody waits for you?**
    - Yes: it is a second notice, at the place where you look. It is silent most of the day.
    - No: it also says what is done, or what an agent wants to tell. More alive, and sooner annoying.
@@ -214,6 +235,7 @@ A terminal without the shader or without pictures shows no ghost and loses nothi
 
 ## Where to read more
 
+- [What the plugin interface lacks for it](WHAT-PLUGINS-LACK.md), and [the plugin](plugins/mascot)
 - [The proposal for ph](PROPOSAL-FOR-PH.md)
 - What was tried and measured: [round 1](.github/adrs/001-mascot/research/round-1-findings.md), [round 2](.github/adrs/001-mascot/research/round-2-findings.md)
 - [What exists already](.github/adrs/001-mascot/research/what-exists.md)
