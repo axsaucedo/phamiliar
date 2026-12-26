@@ -56,7 +56,7 @@ class Stage:
         argv = ([sys.executable, HERE / "tools/relay.py", self.dir / "hand"] if self.relay else []) + self.wrap + [PH, "attach"]
         run.write_text("for v in $(env | sed -n 's/^\\(PH_[A-Z_]*\\)=.*/\\1/p'); do [ $v = PH_SHADER ] || unset $v; done\n"
                        + "".join(f"export {k}='{v}'\n" for k, v in self.set.items()) + "exec " + " ".join(f"'{a}'" for a in argv) + f" 2> '{self.dir}/window.err'\n")
-        shader = "".join(l + "\n" for l in look.read_text().splitlines() if l.startswith(("custom-shader", "env = PH_SHADER"))) if look.exists() else ""
+        shader = self.shader if hasattr(self, "shader") else "".join(l + "\n" for l in look.read_text().splitlines() if l.startswith(("custom-shader", "env = PH_SHADER"))) if look.exists() else ""
         conf.write_text(CONF + shader + f"window-width = {self.cols}\nwindow-height = {self.rows}\ncommand = direct:/bin/sh {run}\n")
         g = [] if os.environ.get("FRONT") else ["-g"]
         subprocess.run(["open", *g, "-n", "-a", "Ghostty", str(self.dir / "room"), "--args", "--config-default-files=false", f"--config-file={conf}"], check=True)
