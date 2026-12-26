@@ -67,6 +67,8 @@ flowchart TD
 | **4. Wrapper round ph** | **yes** | **yes, to the pixel** | **yes** | **0.4%** | **works, cut at the lines between panes** |
 | **5. macOS window** | **yes** | **yes, to the pixel** | **yes** | **about 1%** | **works best today** |
 
+The two that work, in pictures: [the window](#5-a-macos-window-that-follows-ghostty) and [the wrapper](#4-a-wrapper-round-ph). You need not run anything to judge them.
+
 One percent of a core is nothing you would notice. While the ghost moves, the wrapper makes Ghostty work about 3% more, and at rest nothing more.
 
 Each command below, but the one above, opens a new Ghostty window in front, with a ph of its own and made-up panes. Your ph is not touched. Close the window to end it.
@@ -74,6 +76,10 @@ Each command below, but the one above, opens a new Ghostty window in front, with
 ### 5. A macOS window that follows Ghostty
 
 ![The macOS window](docs/pictures/window.gif)
+
+The same as four pictures, from left to right and down: it rests, it speaks, it is dragged, and an agent needs you.
+
+![The macOS window in four steps](docs/pictures/window-row.png)
 
 A small see-through window stands just over Ghostty. It moves and shrinks with it, and goes away with it. It never took the focus in the test. A click beside the ghost goes to Ghostty.
 
@@ -87,12 +93,21 @@ spikes/see window
 
 ![The wrapper](docs/pictures/over.gif)
 
+The same as four pictures. In the last one ph's shader cuts the bubble between two panes:
+
+![The wrapper in four steps](docs/pictures/over-row.png)
+
 You start `over.py ph` in place of `ph`. It passes everything on, and lays the ghost on top between two pictures of ph. It keeps the clicks on the ghost and passes on all others. A key takes 0.06 thousandths of a second longer, which nobody can feel.
 
-A zoom, a change of tab and tmux inside of ph changed nothing: [zoom](docs/pictures/zoom.png), [tmux](docs/pictures/tmux.png).
+**An agent asks, and is answered.** A program in a pane told ph that it is blocked, in the way ph reads it from agents. The ghost said its question in less than a tenth of a second. After the answer the bubble went.
 
-**What breaks:** ph's shader, which draws the lines and lights, paints over the ghost between two panes. Behind a popup it blurs the part of the ghost that is not over the popup ([picture](docs/pictures/over-a-popup.png)). The wrapper cannot help that, and ph can. A change of the window's size is written but was not tried.
+![Quiet, an agent asks, answered](docs/pictures/agent-row.png)
 
+**It holds when all changes under it.** Larger letters, smaller letters, another tab, a zoomed pane, tmux in a pane, and a pane that prints without end. After each step a program looked at a picture of the window and found one whole ghost at its place.
+
+![Larger letters, smaller letters, another tab, a zoom, tmux, a flood](docs/pictures/changes-row.png)
+
+**What breaks:** ph's shader, which draws the lines and lights, paints over the ghost between two panes. Behind a popup it blurs the part of the ghost that is not over the popup ([picture](docs/pictures/over-a-popup.png)). The wrapper cannot help that, and ph can.
 ```sh
 spikes/see over
 ```
@@ -150,13 +165,13 @@ sequenceDiagram
     P->>Y: the pane that waits comes to the front
 ```
 
-This is a proposal, and nothing in ph was changed.
+This is a proposal, and nothing in ph was changed. Here it is in short. [The whole proposal](PROPOSAL-FOR-PH.md) is a page of its own for the session that builds ph.
 
 1. **A figure that floats.** ph sends the picture to each window itself, above the text, and again after it has cleared the screen. It keeps the place as a share of the window, so that it fits after a resize. The wrapper shows that Ghostty does its part.
 2. **The mouse first.** Before a click goes to a pane, ph looks whether it is on the ghost. If so the ghost has the mouse until you let go, as ph does already when you move the line between two panes.
-3. **The shader must know where the ghost is.** I tried this on a copy of your shader. At the left is today, at the right is the copy with one line more that leaves the ghost's box alone. The ghost is whole, but you see ph's plain grey lines in the box. So the finished version should leave out the exact shape, or draw the ghost itself, as it draws the φ.
+3. **The shader must know where the ghost is.** I tried this on a copy of your shader. Left is today. In the middle the shader leaves a box round the ghost alone: the ghost is whole, but ph's plain grey lines show. At the right it leaves alone only what has the ghost's colours in that box: that is nearly clean, with a small piece of a bright line left beside the ghost.
 
-![Today, and with the shader told](docs/pictures/shader.png)
+![Today, with a box, and with the ghost's colours](docs/pictures/shader.png)
 
 4. **Words.** `ph say "words"` for any program. Without it the ghost says what ph knows already: who waits, and for what. Plugins could use the same through `ph feed`.
 5. **By itself useful:** a program that got the press of the mouse should also get the release, wherever you let go. This is what makes e2d's ghost stick, and it touches every program that you drag in.
@@ -165,14 +180,14 @@ A terminal without the shader or without pictures shows no ghost and loses nothi
 
 ## What is thin
 
-- **Not tried:** your real hand, a resize with the wrapper, full screen, a second display, two windows on one ph, iTerm2.
-- **The agent that made the ghost speak was made up.** It went through ph's real way for such news, but no real Claude or Codex was behind it.
+- **Not tried:** your real hand, a window dragged by its corner (the wrapper was tried with larger and smaller letters, which changes the grid in the same way), full screen, a second display, two windows on one ph, iTerm2.
+- **The agent that made the ghost speak was a small program.** It reported to ph in the way that agents do, but no real Claude or Codex was behind it.
 - **The spikes are trials and not products.** The wrapper is about 200 lines of Python and the window about 200 lines of Swift.
 
 ## Questions for you
 
 1. **Shall the ghost be built into ph?**
-   - Yes: the session that builds ph gets the proposal above, with the wrapper as the example of how it behaves.
+   - Yes: the session that builds ph gets [the proposal](PROPOSAL-FOR-PH.md), with the wrapper as the example of how it behaves.
    - No: the macOS window stays as it is, a toy beside ph. It will never know a tab or a pane.
    - I say yes, after a few days with the window. They show whether you want a companion at all.
 2. **Shall it speak only when somebody waits for you?**
@@ -199,6 +214,7 @@ A terminal without the shader or without pictures shows no ghost and loses nothi
 
 ## Where to read more
 
-- [What was tried and measured](.github/adrs/001-mascot/research/round-1-findings.md)
+- [The proposal for ph](PROPOSAL-FOR-PH.md)
+- What was tried and measured: [round 1](.github/adrs/001-mascot/research/round-1-findings.md), [round 2](.github/adrs/001-mascot/research/round-2-findings.md)
 - [What exists already](.github/adrs/001-mascot/research/what-exists.md)
 - [The question as it was asked at the start](.github/adrs/001-mascot/research/proposed-research.md)
