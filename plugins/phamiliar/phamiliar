@@ -1,0 +1,10 @@
+#!/bin/sh
+# ph phamiliar WORDS: the ghost says them, unless something waits for you. Without words it is quiet.
+D=${PH_DIR:-$HOME/.ph}/plugins-data/phamiliar
+mkdir -p "$D"
+case $1 in
+--hide) touch "$D/hidden" ;;
+--show) rm -f "$D/hidden" ;;
+-*) echo "ph phamiliar WORDS | --hide | --show"; [ "$1" = --help ] ;;
+*) printf '%.300s' "$*" | tr -d '\000-\037' > "$D/say.txt" ;;
+esac

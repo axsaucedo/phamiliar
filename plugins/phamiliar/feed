@@ -34,39 +34,42 @@ def alive(pid):
 
 
 def hear():
+    global rows
     for line in ph.stdout:
-        if json.loads(line).get("event") in ("opened", "state", "closed"): news.set()
+        e = json.loads(line)
+        if e.get("event") == "waiting":
+            rows = [r for r in e["rows"] if r["group"] == "holds"]  # not what is only finished, or broke off
+            news.set()
     os._exit(1)  # ph has gone
 
 
 DATA.mkdir(parents=True, exist_ok=True)
 WAITS.write_text("")
 ph = subprocess.Popen([PH, "feed", os.environ["PH_PLUGIN"]], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
-news = threading.Event(); news.set()
+rows, news = [], threading.Event()
+news.set()
 threading.Thread(target=hear, daemon=True).start()
 if not WINDOW.exists() or WINDOW.stat().st_mtime < SOURCE.stat().st_mtime:
     print(json.dumps({"op": "entry", "text": "is built"}), file=ph.stdin, flush=True)
     subprocess.run(["/usr/bin/swiftc", "-O", SOURCE, "-o", WINDOW], check=True)
 env = {**os.environ, "MASCOT_GHOST": str(HERE / "ghost"), "MASCOT_SAY": str(DATA / "say.txt"), "MASCOT_WAITS": str(WAITS), "MASCOT_AT": str(DATA / "place.txt")}
-window, mine, look, again, said, shown = None, 0, 0, 0, "", ""
+window, mine, look, said, shown = None, 0, 0, "", ""
 while True:
-    if news.wait(1) or time.time() > again:  # now and then without news too: ph sends none about the Mac itself
-        time.sleep(0.05)  # several at once are one
+    if news.wait(1):
         news.clear()
-        again = time.time() + 60
-        rows = [r for r in json.loads(out(PH, "waiting", "--json") or "[]") if r["state"] == "blocked" or r.get("needs")]
-        text = f"{rows[0].get('who') or rows[0]['pane'] or rows[0]['tab_name']} needs you: {rows[0].get('needs') or rows[0]['message'] or rows[0]['kind']}"[:300] if rows else ""
-        if len(rows) > 1: text += f" (and {len(rows) - 1} more)"
+        now = rows
+        text = f"{now[0]['who']} needs you: {now[0]['message'] or now[0]['kind']}"[:300] if now else ""
+        if len(now) > 1: text += f" (and {len(now) - 1} more)"
         if text != said:
             said = text
             WAITS.write_text(text)
-        entry = f"{len(rows)} waiting" if rows else "quiet"
+        entry = f"{len(now)} waiting" if now else "quiet"
         if entry != shown:
             shown = entry
             print(json.dumps({"op": "entry", "text": entry}), file=ph.stdin, flush=True)
     hidden = (DATA / "hidden").exists()
     if window and (hidden or window.poll() is not None or not alive(mine)):
-        window.kill(); window.wait(); window = None  # what ph starts has SIGTERM blocked
+        window.kill(); window.wait(); window = None
     if not window and not hidden and time.time() > look:
         look = time.time() + 3
         found = client()
