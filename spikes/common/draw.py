@@ -1,4 +1,4 @@
-"""The ghost and its bubble as pictures, for the spikes that send them to the terminal. Needs Pillow, which this Mac has."""
+"""The ghost and its bubble as pictures, for the spikes that send them to the terminal. Needs Pillow."""
 import functools, io, pathlib
 from PIL import Image, ImageDraw, ImageFont
 

@@ -1,11 +1,11 @@
-"""A ph and a Ghostty window of our own to try a spike in. Nothing of the owner's is used but the two shader files, which are read.
-The window opens behind his and is closed by its process id. FRONT=1 opens it in front, for a person who wants to try it."""
+"""A ph and a Ghostty window of our own to try a spike in. Nothing of your own ph is used but its two shader files, which are read.
+The window opens behind the others and is closed by its process id. FRONT=1 opens it in front, for a person who wants to try it."""
 import json, os, pathlib, shutil, signal, subprocess, sys, time
 
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parent
 PH = os.environ.get("PH_BIN") or shutil.which("ph")
-E2D = "tmp/target/release/e2d"
+E2D = os.environ.get("E2D") or shutil.which("e2d") or "e2d"  # a 2D engine that is not in this repository
 CONF = """font-size = 13
 background = 000000
 macos-titlebar-style = hidden

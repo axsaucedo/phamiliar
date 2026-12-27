@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Draws the 24 frames of the ghost into plugins/phamiliar/ghost/. Run once; the frames are in git.
-The figure is the owner's choice: candidate A of ph's branding/build.py, with its wave. New here: a clear ground, dark eyes
-(so that no text shows through them) and a thin dark rim, so that it stays readable over bright text."""
+The figure is a glider with a wave, as in the branding of ph. It has a clear ground, dark eyes (so that no text shows through them)
+and a thin dark rim, so that it stays readable over bright text. Needs rsvg-convert."""
 import math, pathlib, re, subprocess, tempfile
 
 HERE, FRAMES, SIDE = pathlib.Path(__file__).resolve().parent, 24, 320

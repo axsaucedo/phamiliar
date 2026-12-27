@@ -1,4 +1,4 @@
-"""The plugin in a ph and a Ghostty window of our own, behind the owner's: plugins/try.py OUT_FOLDER. Each line says what was looked at."""
+"""The plugin in a ph and a Ghostty window of our own, behind the other windows: plugins/try.py OUT_FOLDER. Each line says what was looked at."""
 import json, os, pathlib, subprocess, sys, time
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE.parent / "spikes")]
