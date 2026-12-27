@@ -3,7 +3,7 @@ Copyright 2026 Alejandro Saucedo
 
 Licensed under the Apache License, Version 2.0. See LICENSE.
 
-The ghost and its 24 frames in plugins/phamiliar/ghost/ are drawn by spikes/common/ghost.py and are our own. No code and no picture was copied from another project.
+The ghost and its 24 frames in plugins/phamiliar/ghost/ are drawn by spikes/common/ghost.py and are our own. No picture was copied from another project, and one file of code was: spikes/tools/wincap.swift, which records a window for the films, comes from the spikes of ph (looks-shader-2/tools), by the same author, with one thing added.
 
 What comes from others:
 
