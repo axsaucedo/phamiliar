@@ -5,6 +5,8 @@ D="$PH_DIR/plugins-data/phamiliar"
 says() { until "$PH_BIN" plugins | grep -q "entry: $1"; do sleep 0.2; done; }
 says quiet
 "$PH_BIN" phamiliar "some words" && [ "$(cat "$D/say.txt")" = "some words" ] || exit 1
+"$PH_BIN" phamiliar "-5 tests failed" && [ "$(cat "$D/say.txt")" = "-5 tests failed" ] || exit 1  # words may begin with a dash
+"$PH_BIN" phamiliar -h | grep -q WORDS && [ "$(cat "$D/say.txt")" = "-5 tests failed" ] || exit 1
 P=$("$PH_BIN" new --no-focus -n release /bin/sh -c 'printf "\033]7501;state=blocked:app=demo:kind=permission:msg=$(printf "push the tag?" | base64)\033\\"; read -r _; printf "\033]7501;state=working:app=demo\033\\"; exec cat')
 says "1 waiting"
 grep -q 'needs you: push the tag?' "$D/waits.txt" || exit 1
