@@ -8,7 +8,7 @@ let env = ProcessInfo.processInfo.environment
 let ghosts = env["MASCOT_GHOST"] ?? "ghost", atFile = env["MASCOT_AT"]
 let sayFiles = [env["MASCOT_WAITS"], env["MASCOT_SAY"] ?? "say.txt"].compactMap { $0 }
 let frames = (0..<24).compactMap { NSImage(contentsOfFile: String(format: "%@/%02d.png", ghosts, $0)) }
-let only = CommandLine.arguments.firstIndex(of: "--pid").flatMap { Int(CommandLine.arguments[$0 + 1]) }
+let only = CommandLine.arguments.firstIndex(of: "--pid").flatMap { CommandLine.arguments.dropFirst($0 + 1).first }.flatMap { Int($0) }
 guard frames.count == 24 else { print("no pictures in \(ghosts)"); exit(1) }
 
 struct Target { var id: Int, frame: CGRect }
