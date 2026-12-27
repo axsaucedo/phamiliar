@@ -76,7 +76,7 @@ Before the plugin there were five trials: a picture inside a pane, a scene of a 
 | Check | What it does | State |
 |---|---|---|
 | `make test` | `ph plugins test phamiliar`: in a ph of its own without a window, a stand-in asks, the plugin's entry and the line of the bubble say so, `C-a G` and Enter go to its pane, and after the answer it is quiet | passed on 27 December 2026, in about ten seconds |
-| `make try` | the same in a real Ghostty window behind the others, with 16 checks that also look at the window of the ghost: it comes with the window, grows for a bubble, hides and shows, returns to its place, and goes when ph goes | passed on 27 December 2026 by the project's record. It needs a screen and ffmpeg, and was not run again for this page |
+| `make try` | the same in a real Ghostty window behind the others, with 17 checks that also look at the window of the ghost: it comes with the window, grows for a bubble, hides and shows, returns to its place, and goes when ph goes | passed on 27 December 2026 by the project's record. It needs a screen and ffmpeg, and was not run again for this page |
 | `make film` | draws the second film above again from what the commands print | ran on 27 December 2026 |
 
 Not checked by anything: a real hand, a real agent such as Claude Code or Codex behind the question, full screen, a second display, and two windows on one ph. `adrs/` says how the parts work and why.
