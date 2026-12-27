@@ -15,8 +15,8 @@ setup: ## check that ph, swiftc, /usr/bin/python3 and jq are there; installs not
 	@command -v ph >/dev/null || { echo "ph is not on the PATH" >&2; exit 1; }
 	@test -x /usr/bin/swiftc || { echo "/usr/bin/swiftc is missing: xcode-select --install" >&2; exit 1; }
 	@test -x /usr/bin/python3 || { echo "/usr/bin/python3 is missing: xcode-select --install" >&2; exit 1; }
-	@command -v jq >/dev/null || { echo "jq is not on the PATH (only make test needs it)" >&2; exit 1; }
-	@echo "all is there"
+	@command -v jq >/dev/null || echo "jq is not on the PATH: make test needs it, the plugin does not" >&2
+	@echo "all that the plugin needs is there"
 
 run: ## link the plugin into your ph (PH_DIR, ~/.ph) and start it there
 	@mkdir -p "$(PH_DIR)/plugins"
