@@ -1,0 +1,13 @@
+phamiliar
+Copyright 2026 Alejandro Saucedo
+
+Licensed under the Apache License, Version 2.0. See LICENSE.
+
+The ghost and its 24 frames in plugins/phamiliar/ghost/ are drawn by spikes/common/ghost.py and are our own. No code and no picture was copied from another project.
+
+What comes from others:
+
+- phamiliar is a plugin of ph (phactory, https://github.com/axsaucedo/phactory). The plugin.conf, the lines that a feed reads and writes, and the OSC 7501 report of an agent's state are ph's formats. The pictures in docs/pictures/ show ph's own look, drawn by its shader in Ghostty.
+- The pictures inside a terminal are sent in the kitty graphics protocol, by Kovid Goyal (https://sw.kovidgoyal.net/kitty/graphics-protocol/), as Ghostty (https://ghostty.org) reads it. phamiliar is not part of kitty or Ghostty and is not endorsed by them.
+- The words in the bubbles of the pictures are set in SF Pro Rounded, a system font of macOS by Apple. The font is not in this repository: the programs ask macOS for it when they run.
+- .github/adrs/001-mascot/research/what-exists.md names about thirty projects of others and says what each does. They were read about, and nothing of them is used here.
