@@ -8,9 +8,9 @@ This is a real Ghostty window with a ph of its own. An agent was made to ask som
 
 ## The answer in short
 
-**It is a plugin of ph now.** You said on 26 December that it could be a project of its own and a good use of plugins. It is written and works in a ph of my own: ph starts it, it says who waits, `ph mascot "words"` makes it speak, and `C-a G` lists who waits, where Enter takes you there. It is not in your ph yet. [How to put it there](#the-ghost-as-a-plugin).
+**It is a plugin of ph now.** You said on 26 December that it could be a project of its own and a good use of plugins. It is written and works in a ph of my own: ph starts it, it says who waits, `ph phamiliar "words"` makes it speak, and `C-a G` lists who waits, where Enter takes you there. It is not in your ph yet. [How to put it there](#the-ghost-as-a-plugin).
 
-**ph should get four pieces for it.** Today the plugin brings a macOS window. If ph could float a picture itself, that window would not be needed, and a click could lead to the pane that waits. [What plugins lack](WHAT-PLUGINS-LACK.md) is the page for the session that builds them.
+**Next, ph floats it itself.** You said yes to that on 27 December. Today the plugin brings a macOS window. With ph holding the picture that window goes, and a click leads to the pane that waits. [The smallest change in ph](WHAT-PLUGINS-LACK.md) is half a page.
 
 **Why ph is the right place.** ph knows which agent waits, where the panes are and where the mouse is, so it can do this best. The hard parts are proven in the spikes.
 
@@ -35,13 +35,13 @@ spikes/say "I can hear you"
 These two commands put it into your staging copy, `ph --dev`, where your plugins are until you have reviewed them. I did not run them, since that copy is yours. It is a link, so nothing is copied:
 
 ```sh
-ln -s plugins/mascot ~/.ph-dev/plugins/mascot
-ph-dev plugins restart mascot
+ln -s plugins/phamiliar ~/.ph-dev/plugins/phamiliar
+ph-dev plugins restart phamiliar
 ```
 
 The first start builds the window, which takes some seconds. End `spikes/window/run` first, or you have two ghosts. To take it out again, delete the link and restart the staging copy with `ph-dev restart`.
 
-**A click on it still only hides the bubble.** ph lets a plugin take you to another pane only after you typed in the plugin's own pane. That rule is good, so I did not go round it.
+**A click on it still only hides the bubble.** ph lets a plugin take you to another pane only after you typed in the plugin's own pane. That rule is good, so I did not go round it. The change in ph lets a click count as yours.
 
 **It follows the front window of Ghostty.** If you have ph in one window and something else in another, it stands over the one in front.
 
@@ -205,24 +205,16 @@ A terminal without the shader or without pictures shows no ghost and loses nothi
 - **The agent that made the ghost speak was a small program.** It reported to ph in the way that agents do, but no real Claude or Codex was behind it.
 - **The spikes are trials and not products.** The wrapper is about 200 lines of Python and the window about 200 lines of Swift.
 
-## Questions for you
+## What you decided
 
-1. **Shall ph get the pieces, so that the ghost can be a plugin without a window of its own?** This was "shall it be built into ph" until you said plugin.
-   - Yes: ph lets a plugin float one picture with a bubble over all panes, and gives it the mouse. Other plugins can use that too. It is the first time that a plugin shows something outside of its own pane beside words.
-   - No: the plugin stays as it is, with its macOS window. It works, but only over Ghostty, and a click cannot lead anywhere.
-   - I say yes, after a few days with the plugin as it is. They show whether you want a companion at all.
-2. **Shall it speak only when somebody waits for you?**
-   - Yes: it is a second notice, at the place where you look. It is silent most of the day.
-   - No: it also says what is done, or what an agent wants to tell. More alive, and sooner annoying.
-   - I say yes, with `ph say` for the exceptions.
-3. **Shall a click on it bring you to the pane that waits?**
-   - Yes: it becomes a button and is of use. You then hide the bubble in another way, for example with a right click.
-   - No: a click hides and shows the bubble, as in the spikes.
-   - I say yes.
-4. **One ghost for all of ph?**
-   - Yes: one figure to look at, and it names the pane.
-   - No: a small one on each pane whose agent waits. You see where at once, but many of them hide text.
-   - I say one.
+You said yes to all four on 27 December 2026.
+
+| Decision | State |
+|---|---|
+| ph floats the ghost itself, for the plugin | proposed, and built after the next restart of ph |
+| It speaks only when somebody waits, and `ph phamiliar "words"` is for the exceptions | built |
+| A click on it brings you to the pane that waits | needs the change in ph. Until then `C-a G` and Enter do it |
+| One ghost for all of ph | built |
 
 ## Small choices, and how to undo them
 
@@ -235,7 +227,7 @@ A terminal without the shader or without pictures shows no ghost and loses nothi
 
 ## Where to read more
 
-- [What the plugin interface lacks for it](WHAT-PLUGINS-LACK.md), and [the plugin](plugins/mascot)
+- [The smallest change in ph for it](WHAT-PLUGINS-LACK.md), and [the plugin](plugins/phamiliar)
 - [The proposal for ph](PROPOSAL-FOR-PH.md)
 - What was tried and measured: [round 1](.github/adrs/001-mascot/research/round-1-findings.md), [round 2](.github/adrs/001-mascot/research/round-2-findings.md)
 - [What exists already](.github/adrs/001-mascot/research/what-exists.md)
