@@ -14,4 +14,4 @@ ph phamiliar "I can hear you"
 
 `C-a G` lists who waits, and Enter goes there. Without ph it runs over any Ghostty window: `spikes/window/run` starts it, Ctrl C ends it, and `spikes/say "words"` makes it speak.
 
-[FINDINGS.md](FINDINGS.md) shows the five ways that were tried, in pictures. [WHAT-PLUGINS-LACK.md](WHAT-PLUGINS-LACK.md) is the next step: ph floats the ghost itself.
+[docs/findings.md](docs/findings.md) shows the five ways that were tried, in pictures. [docs/floating-in-ph.md](docs/floating-in-ph.md) is the next step: ph floats the ghost itself.

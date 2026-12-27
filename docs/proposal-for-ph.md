@@ -1,18 +1,18 @@
 # Proposal for ph: a ghost that floats over the panes
 
-**Read [the smallest change](WHAT-PLUGINS-LACK.md) first.** It is half a page and takes the place of this one for the first version: the ghost is a plugin, ph floats its picture, and the shader stays as it is. This page is the background: the bytes, the costs, the traps, and what a fuller version would take.
+**Read [the smallest change](floating-in-ph.md) first.** It is half a page and takes the place of this one for the first version: the ghost is a plugin, ph floats its picture, and the shader stays as it is. This page is the background: the bytes, the costs, the traps, and what a fuller version would take.
 
-For the session that builds ph. You need nothing else from this repository to begin. The owner said yes to all four questions of [part 9](#9-what-the-owner-decided) on 27 December 2026.
+It is written for whoever builds this into [ph](https://github.com/axsaucedo/phactory), and needs nothing else from this repository to begin. The four choices of [part 9](#9-what-was-decided) were made on 27 December 2026. Nothing of it is built.
 
 Places in ph's code are as of commit `a3472aac` of 26 December 2026. Look them up again, since ph moves fast.
 
-![The ghost says which agent waits](docs/pictures/speaks.png)
+![The ghost says which agent waits](pictures/speaks.png)
 
-## 1. What he gets
+## 1. What you get
 
-One small ghost floats over all of ph. When something waits for him it says who and what, in one short bubble. He drags it where it does not disturb him, and it stays there. When he has answered, the bubble goes.
+One small ghost floats over all of ph. When something waits for you it says who and what, in one short bubble. You drag it where it does not disturb you, and it stays there. When you have answered, the bubble goes.
 
-The mascot is his candidate A, the glider, in `branding/` of ph.
+The figure is the ghost of this repository, which [spikes/common/ghost.py](../spikes/common/ghost.py) draws.
 
 ## 2. How it behaves
 
@@ -24,12 +24,12 @@ This is what the wrapper in this repository does, tried in a real window with ph
 | Something begins to wait | It moves for 6 seconds and the bubble says it: `release needs you: may I push the tag v1.2?` |
 | Several wait | The one that came last, and `(and 2 more)` |
 | It is answered | The bubble goes at once |
-| He presses on the ghost and moves more than 3 pixels | It follows the hand, to the pixel, anywhere in the window |
-| He lets go | It stays there, also after a restart |
-| He clicks it without moving | The bubble hides or shows. **The proposal: go to the pane that waits** (question 3) |
-| He clicks beside it, also in a clear corner of its picture | The click goes to what is under it, as if there were no ghost |
+| You press on the ghost and move more than 3 pixels | It follows the hand, to the pixel, anywhere in the window |
+| You let go | It stays there, also after a restart |
+| You click it without moving | The bubble hides or shows. **The proposal: go to the pane that waits** (question 3) |
+| You click beside it, also in a clear corner of its picture | The click goes to what is under it, as if there were no ghost |
 | The window or the letters change size | It keeps its place as a share of the window, and is never outside |
-| He changes the tab, zooms a pane, opens a popup | It stays where it is, on top |
+| You change the tab, zoom a pane, open a popup | It stays where it is, on top |
 | The ghost is in the right half | The bubble is at its left, else at its right |
 
 It covers what is under it and changes none of it: the text is there again when it moves on. It takes no key and never the focus.
@@ -38,7 +38,7 @@ It covers what is under it and changes none of it: the text is there again when 
 
 There are four parts. The first two are enough for a first version, the third makes it beautiful in Ghostty, and the fourth is small.
 
-![How it would go in ph](docs/pictures/in-ph.png)
+![How it would go in ph](pictures/in-ph.png)
 
 ```mermaid
 sequenceDiagram
@@ -82,7 +82,7 @@ ESC 8
 
 **The bubble** can be made in two ways:
 
-- **In cells, as ph draws its popup and its notes.** I recommend this one. ph draws the whole screen anyway, so what the bubble covers comes back by itself. It has the terminal's own letters, works without pictures, and needs no code for fonts. Its price is that it jumps by a letter while the ghost glides by a pixel. **Not tried here.**
+- **In cells, as ph draws its popup and its notes.** This is the one recommended. ph draws the whole screen anyway, so what the bubble covers comes back by itself. It has the terminal's own letters, works without pictures, and needs no code for fonts. Its price is that it jumps by a letter while the ghost glides by a pixel. **Not tried here.**
 - **As a picture, as the wrapper does.** It glides with the ghost and may have letters of its own. But the daemon would need code that draws text. `view/` has some, with Core Text.
 
 ### B. The mouse
@@ -98,17 +98,17 @@ ESC 8
 
 Ghostty draws the picture first and runs ph's shader over it. The shader paints the space between panes itself, and blurs what is behind a popup or a zoomed pane. So it cuts the ghost there. No program outside of ph can prevent that.
 
-I tried two ways on a copy of the two shader files, each with one test more at the start of `mainImage`. The box was fixed in the copy:
+Two ways were tried on a copy of the two shader files, each with one test more at the start of `mainImage`. The box was fixed in the copy:
 
-![Today, with a box, and with a box and the ghost's colours](docs/pictures/shader.png)
+![Today, with a box, and with a box and the ghost's colours](pictures/shader.png)
 
 - **Left, today:** the ghost is cut.
 - **Middle, leave a box alone:** the ghost is whole, but ph's plain grey lines show in the box.
-- **Right, leave alone what is in the box and has the ghost's colours:** the ghost is whole and the lines round it are ph's own. A piece of the bright line, two pixels wide, was left beside it, and the edge is a little rough. **I recommend this one.** ph finds its neon in the same way. The code is in [spikes/over/shader_try.py](spikes/over/shader_try.py).
+- **Right, leave alone what is in the box and has the ghost's colours:** the ghost is whole and the lines round it are ph's own. A piece of the bright line, two pixels wide, was left beside it, and the edge is a little rough. **This is the one recommended.** ph finds its neon in the same way. The code is in [spikes/over/shader_try.py](../spikes/over/shader_try.py).
 
-A third way is to draw the ghost in the shader, as the φ is drawn. Then no picture is sent and no edge is wrong. I did not try it, and every pixel of the window would pay for the test.
+A third way is to draw the ghost in the shader, as the φ is drawn. Then no picture is sent and no edge is wrong. It was not tried, and every pixel of the window would pay for the test.
 
-**The numbers are full.** The shader needs the ghost's box, which is two numbers, and all 240 are in use (`docs/protocol.md`, section 10). The cheapest place I see is the 16th tab: it has four numbers, and a tab past the last one is drawn in cells already. That is your choice, and the version of the table goes up.
+**The numbers are full.** The shader needs the ghost's box, which is two numbers, and all 240 are in use (`docs/protocol.md`, section 10). The cheapest place seems to be the 16th tab: it has four numbers, and a tab past the last one is drawn in cells already. Then the version of the table goes up.
 
 If the bubble is made of cells, it needs the same care as the popup's box: a second box in the shader, or it is cut between panes too.
 
@@ -151,7 +151,7 @@ The 12 frames of the ghost are 204 KB for a window, sent once. The loop here is 
 
 ## 6. How to see that it works
 
-These are the workflows of [spikes/over/changes.py](spikes/over/changes.py) and [spikes/over/try.py](spikes/over/try.py). After each step they take a picture of the window and look for exactly one whole ghost at its place.
+These are the workflows of [spikes/over/changes.py](../spikes/over/changes.py) and [spikes/over/try.py](../spikes/over/try.py). After each step they take a picture of the window and look for exactly one whole ghost at its place.
 
 1. Drag it from one pane to another: it lands to the pixel, and the focus has not moved.
 2. Click beside it, and on its clear corner: the pane under it gets the click.
@@ -161,7 +161,7 @@ These are the workflows of [spikes/over/changes.py](spikes/over/changes.py) and 
 6. All at rest: ph sends nothing.
 7. New for ph: the ghost right over the place where three panes meet is whole.
 
-![Larger letters, smaller letters, another tab, a zoom, tmux, a flood](docs/pictures/changes-row.png)
+![Larger letters, smaller letters, another tab, a zoom, tmux, a flood](pictures/changes-row.png)
 
 ## 7. What was not tested
 
@@ -174,20 +174,20 @@ These are the workflows of [spikes/over/changes.py](spikes/over/changes.py) and 
 
 ## 8. A fault to mend in any case
 
-**A program that you drag in does not hear that you let go, if you do so over another pane.** ph sends the movement and the release to whatever is under the pointer. In our trial with e2d the ghost stuck at the edge of its pane, and Ghostty went on with 44% of a core. The pane that got the press should get all until the button is up, as ph does for its own drags. e2d's `PH-FEEDBACK.md` has it since 25 December. It helps every program with a mouse, with or without a ghost.
+**A program that you drag in does not hear that you let go, if you do so over another pane.** ph sends the movement and the release to whatever is under the pointer. In our trial with e2d the ghost stuck at the edge of its pane, and Ghostty went on with 44% of a core. The pane that got the press should get all until the button is up, as ph does for its own drags. It helps every program with a mouse, with or without a ghost.
 
-## 9. What the owner decided
+## 9. What was decided
 
-Yes to all four, as recommended.
+Yes to all four, as recommended, on 27 December 2026.
 
-| Question | What I recommend | If he says otherwise |
+| Question | Recommended | The other answer |
 |---|---|---|
 | 1. Give ph the pieces, so that the ghost is a plugin without a window of its own? | yes, after some days with the plugin as it is | the plugin stays as it is, with its macOS window, and part 8 stays |
 | 2. Speak only when somebody waits? | yes, and `ph say` for the exceptions | also the rows of what broke off and what is finished |
 | 3. A click leads to the pane that waits? | yes | a click hides and shows the bubble |
 | 4. One ghost for all of ph? | yes | one for each waiting pane: a place for each, and no dragging across the window |
 
-## 10. The order I would take
+## 10. A good order
 
 1. Part 8, alone.
 2. The layer with the ghost, still, at a fixed place (A), with checks 3 and 4.

@@ -1,55 +1,28 @@
-# A ghost that hovers in ph: what works
+# A ghost that hovers in ph: five routes, and what works
 
-Research of 26 December 2026. Yes, it is plausible. Two of the five routes do all that you asked for today, without a change to ph: the ghost floats over the panes, the text under it stays, you can drag and drop it, and any program can fill its bubble.
+Research of 26 and 27 December 2026 into one question: can a small figure float over the panes of [ph](https://github.com/axsaucedo/phactory), with a speech bubble that any program can fill, and be dragged and dropped anywhere? Yes. Two of the five routes do all of it without a change to ph: the ghost floats over the panes, the text under it stays, you can drag and drop it, and any program can fill its bubble.
 
-![The ghost says which agent waits](docs/pictures/speaks.png)
+![The ghost says which agent waits](pictures/speaks.png)
 
-This is a real Ghostty window with a ph of its own. An agent was made to ask something, and the ghost said it by itself. The ghost is the one you chose, A, the glider.
+This is a real Ghostty window with a ph of its own and made-up panes. A stand-in for an agent was made to ask something, and the ghost said it by itself.
 
 ## The answer in short
 
-**It is a plugin of ph now.** You said on 26 December that it could be a project of its own and a good use of plugins. It is written and works in a ph of my own: ph starts it, it says who waits, `ph phamiliar "words"` makes it speak, and `C-a G` lists who waits, where Enter takes you there. It is not in your ph yet. [How to put it there](#the-ghost-as-a-plugin).
+**The macOS window works best today,** and it is what the plugin in [plugins/phamiliar](../plugins/phamiliar) uses: ph starts it, it says who waits, `ph phamiliar "words"` makes it speak, and `C-a G` lists who waits, where Enter takes you there.
 
-**Next, ph floats it itself.** You said yes to that on 27 December. Today the plugin brings a macOS window. With ph holding the picture that window goes, and a click leads to the pane that waits. [The smallest change in ph](WHAT-PLUGINS-LACK.md) is half a page.
+![It speaks, an agent asks, and C-a G shows who waits](pictures/plugin-row.png)
 
-**Why ph is the right place.** ph knows which agent waits, where the panes are and where the mouse is, so it can do this best. The hard parts are proven in the spikes.
+**ph is the right place for it in the end.** ph knows which agent waits, where the panes are and where the mouse is. With ph holding the picture the macOS window goes, and a click can lead to the pane that waits. [The smallest change in ph for that](floating-in-ph.md) is half a page, and [the longer proposal](proposal-for-ph.md) has the bytes, the costs and the traps. Neither is built.
 
-**To try it without a plugin, use the macOS window.** It works over your real ph as it is, and needs no permission from macOS. One command starts it and Ctrl C ends it:
+**Two limits of the plugin as it is.** A click on the ghost only hides the bubble: ph lets a plugin take you to another pane only after you typed in the plugin's own pane, so `C-a G` and Enter do that. And it follows the front window of Ghostty: with ph in one window and something else in another, it stands over the one in front.
 
-```sh
-spikes/window/run
-```
-
-Then, from any pane:
-
-```sh
-spikes/say "I can hear you"
-```
-
-**Two things I could not try.** I ran the window over a Ghostty of my own and not over yours, since that would have put it on your screen. And your hand: I may not move your pointer, so all drags and clicks here were made by a program, in the same form as real ones. A minute of your own dragging is the test that is missing.
-
-## The ghost as a plugin
-
-![It speaks, an agent asks, and C-a G shows who waits](docs/pictures/plugin-row.png)
-
-These two commands put it into your staging copy, `ph --dev`, where your plugins are until you have reviewed them. I did not run them, since that copy is yours. It is a link, so nothing is copied:
-
-```sh
-ln -s plugins/phamiliar ~/.ph-dev/plugins/phamiliar
-ph-dev plugins restart phamiliar
-```
-
-The first start builds the window, which takes some seconds. End `spikes/window/run` first, or you have two ghosts. To take it out again, delete the link and restart the staging copy with `ph-dev restart`.
-
-**A click on it still only hides the bubble.** ph lets a plugin take you to another pane only after you typed in the plugin's own pane. That rule is good, so I did not go round it. The change in ph lets a click count as yours.
-
-**It follows the front window of Ghostty.** If you have ph in one window and something else in another, it stands over the one in front.
+**What no trial covers.** Every drag and click here was made by a program, in the same form as real ones, and no person has dragged it for a day. Every agent that asked was a small program that reports its state as agents do.
 
 ## The idea, and the big choices
 
 Think of a sheet of glass over the terminal. ph makes one page of text out of all its panes. A program in a pane can only write on its own part of that page. What hovers has to be on the glass, and the only question is who holds the glass.
 
-![Where each route puts the ghost](docs/pictures/routes.png)
+![Where each route puts the ghost](pictures/routes.png)
 
 ```mermaid
 flowchart TD
@@ -92,15 +65,15 @@ The two that work, in pictures: [the window](#5-a-macos-window-that-follows-ghos
 
 One percent of a core is nothing you would notice. While the ghost moves, the wrapper makes Ghostty work about 3% more, and at rest nothing more.
 
-Each command below, but the one above, opens a new Ghostty window in front, with a ph of its own and made-up panes. Your ph is not touched. Close the window to end it.
+Each command below runs from the root of a clone and opens a new Ghostty window in front, with a ph of its own and made-up panes. Your own ph is not touched. Close the window to end it. In another terminal, `spikes/say "any words"` fills the bubble.
 
 ### 5. A macOS window that follows Ghostty
 
-![The macOS window](docs/pictures/window.gif)
+![The macOS window](pictures/window.gif)
 
 The same as four pictures, from left to right and down: it rests, it speaks, it is dragged, and an agent needs you.
 
-![The macOS window in four steps](docs/pictures/window-row.png)
+![The macOS window in four steps](pictures/window-row.png)
 
 A small see-through window stands just over Ghostty. It moves and shrinks with it, and goes away with it. It never took the focus in the test. A click beside the ghost goes to Ghostty.
 
@@ -112,40 +85,40 @@ spikes/see window
 
 ### 4. A wrapper round ph
 
-![The wrapper](docs/pictures/over.gif)
+![The wrapper](pictures/over.gif)
 
 The same as four pictures. In the last one ph's shader cuts the bubble between two panes:
 
-![The wrapper in four steps](docs/pictures/over-row.png)
+![The wrapper in four steps](pictures/over-row.png)
 
 You start `over.py ph` in place of `ph`. It passes everything on, and lays the ghost on top between two pictures of ph. It keeps the clicks on the ghost and passes on all others. A key takes 0.06 thousandths of a second longer, which nobody can feel.
 
 **An agent asks, and is answered.** A program in a pane told ph that it is blocked, in the way ph reads it from agents. The ghost said its question in less than a tenth of a second. After the answer the bubble went.
 
-![Quiet, an agent asks, answered](docs/pictures/agent-row.png)
+![Quiet, an agent asks, answered](pictures/agent-row.png)
 
 **It holds when all changes under it.** Larger letters, smaller letters, another tab, a zoomed pane, tmux in a pane, and a pane that prints without end. After each step a program looked at a picture of the window and found one whole ghost at its place.
 
-![Larger letters, smaller letters, another tab, a zoom, tmux, a flood](docs/pictures/changes-row.png)
+![Larger letters, smaller letters, another tab, a zoom, tmux, a flood](pictures/changes-row.png)
 
-**What breaks:** ph's shader, which draws the lines and lights, paints over the ghost between two panes. Behind a popup it blurs the part of the ghost that is not over the popup ([picture](docs/pictures/over-a-popup.png)). The wrapper cannot help that, and ph can.
+**What breaks:** ph's shader, which draws the lines and lights, paints over the ghost between two panes. Behind a popup it blurs the part of the ghost that is not over the popup ([picture](pictures/over-a-popup.png)). The wrapper cannot help that, and ph can.
 ```sh
 spikes/see over
 ```
 
 ### 1 to 3. What stays inside a pane
 
-![A picture inside a pane cuts a box out of the text](docs/pictures/inside.png)
+![A picture inside a pane cuts a box out of the text](pictures/inside.png)
 
 **1, a picture inside a pane.** ph refuses a floating picture and says so. The kind that it allows stands in place of letters, so there is an empty box round the ghost.
 
-![e2d](docs/pictures/e2d.gif)
+![e2d](pictures/e2d.gif)
 
-**2, e2d.** The nicest to write, 40 lines, with smooth motion. But a scene is one full picture, so nothing shows through. When you drag the ghost out of the pane, ph does not tell e2d that you let go. It then sticks at the edge and costs 44% of a core until you click again.
+**2, e2d.** e2d is a 2D engine that draws scenes with real pixels in a pane. It is not in this repository: the two commands that use it need its program, as `E2D=/path/to/e2d`. The nicest to write, 40 lines, with smooth motion. But a scene is one full picture, so nothing shows through. When you drag the ghost out of the pane, ph does not tell e2d that you let go. It then sticks at the edge and costs 44% of a core until you click again.
 
-![A popup of ph](docs/pictures/popup.png)
+![A popup of ph](pictures/popup.png)
 
-**3, the popup.** It takes all your keys, blurs the rest, cannot be moved, and there is only one at a time. That is right for a question and wrong for a companion.
+**3, the popup.** It also needs e2d. It takes all your keys, blurs the rest, cannot be moved, and there is only one at a time. That is right for a question and wrong for a companion.
 
 ```sh
 spikes/see pane
@@ -155,7 +128,7 @@ spikes/see popup
 
 ## What exists already
 
-**We found nobody who does all of it.** These come closest. They were read about and not run. [The full list](.github/adrs/001-mascot/research/what-exists.md) has about thirty, with links.
+**We found nobody who does all of it.** These come closest. They were read about and not run. [The full list](../.github/adrs/001-mascot/research/what-exists.md) has about thirty, with links.
 
 | Project | What it does | What it teaches |
 |---|---|---|
@@ -169,7 +142,7 @@ The lesson for the bubble: one short line, and a click that leads to the rest.
 
 ## What ph would need
 
-![How it would go in ph](docs/pictures/in-ph.png)
+![How it would go in ph](pictures/in-ph.png)
 
 ```mermaid
 sequenceDiagram
@@ -186,13 +159,13 @@ sequenceDiagram
     P->>Y: the pane that waits comes to the front
 ```
 
-This is a proposal, and nothing in ph was changed. Here it is in short. [The whole proposal](PROPOSAL-FOR-PH.md) is a page of its own for the session that builds ph.
+This is a proposal, and nothing in ph was changed. Here it is in short. [The whole proposal](proposal-for-ph.md) is a page of its own.
 
 1. **A figure that floats.** ph sends the picture to each window itself, above the text, and again after it has cleared the screen. It keeps the place as a share of the window, so that it fits after a resize. The wrapper shows that Ghostty does its part.
 2. **The mouse first.** Before a click goes to a pane, ph looks whether it is on the ghost. If so the ghost has the mouse until you let go, as ph does already when you move the line between two panes.
-3. **The shader must know where the ghost is.** I tried this on a copy of your shader. Left is today. In the middle the shader leaves a box round the ghost alone: the ghost is whole, but ph's plain grey lines show. At the right it leaves alone only what has the ghost's colours in that box: that is nearly clean, with a small piece of a bright line left beside the ghost.
+3. **The shader must know where the ghost is.** This was tried on a copy of ph's shader. Left is today. In the middle the shader leaves a box round the ghost alone: the ghost is whole, but ph's plain grey lines show. At the right it leaves alone only what has the ghost's colours in that box: that is nearly clean, with a small piece of a bright line left beside the ghost.
 
-![Today, with a box, and with the ghost's colours](docs/pictures/shader.png)
+![Today, with a box, and with the ghost's colours](pictures/shader.png)
 
 4. **Words.** `ph say "words"` for any program. Without it the ghost says what ph knows already: who waits, and for what. Plugins could use the same through `ph feed`.
 5. **By itself useful:** a program that got the press of the mouse should also get the release, wherever you let go. This is what makes e2d's ghost stick, and it touches every program that you drag in.
@@ -201,34 +174,23 @@ A terminal without the shader or without pictures shows no ghost and loses nothi
 
 ## What is thin
 
-- **Not tried:** your real hand, a window dragged by its corner (the wrapper was tried with larger and smaller letters, which changes the grid in the same way), full screen, a second display, two windows on one ph, iTerm2.
+- **Not tried:** a real hand, a window dragged by its corner (the wrapper was tried with larger and smaller letters, which changes the grid in the same way), full screen, a second display, two windows on one ph, iTerm2.
 - **The agent that made the ghost speak was a small program.** It reported to ph in the way that agents do, but no real Claude or Codex was behind it.
 - **The spikes are trials and not products.** The wrapper is about 200 lines of Python and the window about 200 lines of Swift.
-
-## What you decided
-
-You said yes to all four on 27 December 2026.
-
-| Decision | State |
-|---|---|
-| ph floats the ghost itself, for the plugin | proposed, and built after the next restart of ph |
-| It speaks only when somebody waits, and `ph phamiliar "words"` is for the exceptions | built |
-| A click on it brings you to the pane that waits | needs the change in ph. Until then `C-a G` and Enter do it |
-| One ghost for all of ph | built |
 
 ## Small choices, and how to undo them
 
 | Choice | To change it |
 |---|---|
 | The ghost rests after 6 seconds | `MASCOT_REST=60` before the command of the wrapper |
-| It begins at the bottom right and remembers where you dropped it (wrapper only) | delete `tmp/place.txt` |
+| It begins at the bottom right and remembers where you dropped it | delete the file that `MASCOT_PLACE` names for the wrapper, and `tmp/window-place.txt` for the window |
 | Its eyes are dark and not holes, so that no text shows through | `spikes/common/ghost.py` draws it |
-| To let it speak for the agents of your real ph | run `spikes/agents.py` in a pane. It only listens. Not run against your ph |
+| To let a spike speak for the agents of your own ph | run `spikes/agents.py` in a pane. It only listens to `ph feed` |
 
 ## Where to read more
 
-- [The smallest change in ph for it](WHAT-PLUGINS-LACK.md), and [the plugin](plugins/phamiliar)
-- [The proposal for ph](PROPOSAL-FOR-PH.md)
-- What was tried and measured: [round 1](.github/adrs/001-mascot/research/round-1-findings.md), [round 2](.github/adrs/001-mascot/research/round-2-findings.md)
-- [What exists already](.github/adrs/001-mascot/research/what-exists.md)
-- [The question as it was asked at the start](.github/adrs/001-mascot/research/proposed-research.md)
+- [The smallest change in ph for it](floating-in-ph.md), and [the plugin](../plugins/phamiliar)
+- [The proposal for ph](proposal-for-ph.md)
+- What was tried and measured: [round 1](../.github/adrs/001-mascot/research/round-1-findings.md), [round 2](../.github/adrs/001-mascot/research/round-2-findings.md)
+- [What exists already](../.github/adrs/001-mascot/research/what-exists.md)
+- [The question as it was asked at the start](../.github/adrs/001-mascot/research/proposed-research.md)
