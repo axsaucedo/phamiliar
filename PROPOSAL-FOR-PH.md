@@ -1,8 +1,8 @@
 # Proposal for ph: a ghost that floats over the panes
 
-**New since 19:10 GMT on 26 December:** the owner wants the ghost as a plugin. So ph should get the pieces below for any plugin, and not a ghost of its own. The plugin is written, and [what the plugin interface lacks](WHAT-PLUGINS-LACK.md) says which words it needs. The parts on the layer, the mouse, the shader and the costs hold as they are.
+**Read [the smallest change](WHAT-PLUGINS-LACK.md) first.** It is half a page and takes the place of this one for the first version: the ghost is a plugin, ph floats its picture, and the shader stays as it is. This page is the background: the bytes, the costs, the traps, and what a fuller version would take.
 
-For the session that builds ph. You need nothing else from this repository to begin. **The owner has not said yes yet.** Four questions wait for him ([part 9](#9-what-the-owner-still-decides)). This page says what to build if he does, and which parts his answers change.
+For the session that builds ph. You need nothing else from this repository to begin. The owner said yes to all four questions of [part 9](#9-what-the-owner-decided) on 27 December 2026.
 
 Places in ph's code are as of commit `a3472aac` of 26 December 2026. Look them up again, since ph moves fast.
 
@@ -176,7 +176,9 @@ These are the workflows of [spikes/over/changes.py](spikes/over/changes.py) and 
 
 **A program that you drag in does not hear that you let go, if you do so over another pane.** ph sends the movement and the release to whatever is under the pointer. In our trial with e2d the ghost stuck at the edge of its pane, and Ghostty went on with 44% of a core. The pane that got the press should get all until the button is up, as ph does for its own drags. e2d's `PH-FEEDBACK.md` has it since 25 December. It helps every program with a mouse, with or without a ghost.
 
-## 9. What the owner still decides
+## 9. What the owner decided
+
+Yes to all four, as recommended.
 
 | Question | What I recommend | If he says otherwise |
 |---|---|---|
