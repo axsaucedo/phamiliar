@@ -25,6 +25,6 @@ A real hand, a window dragged by its corner, full screen, a second display, two 
 ## To run it again
 
 ```sh
-cd ph-mascot
+# from the root of a clone
 python3 spikes/over/changes.py tmp/shots
 ```

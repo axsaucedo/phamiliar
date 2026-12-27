@@ -41,7 +41,7 @@ Not for the question of the owner. The next step is his decision, so there is no
 ## To run the trials again
 
 ```sh
-cd ph-mascot
+# from the root of a clone
 python3 spikes/over/try.py tmp/shots
 python3 spikes/over/shader_try.py tmp/shots
 python3 spikes/over/latency.py
