@@ -1,5 +1,4 @@
-<!-- banner -->
-# phamiliar
+<h1 align="center"><img src="docs/banner.png" alt="phamiliar: the ghost that speaks" width="820"></h1>
 
 A small ghost that floats over the panes of [ph](https://github.com/axsaucedo/phactory), a terminal multiplexer for coding agents, and says in a speech bubble which agent waits for you. You drag it where it does not disturb you, and any program can fill its bubble.
 
