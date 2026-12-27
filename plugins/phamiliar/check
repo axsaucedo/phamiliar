@@ -1,0 +1,18 @@
+#!/bin/sh
+# ph plugins test phamiliar: an agent asks, the entry and the key's list say so, Enter goes there, and it is quiet after the answer.
+# The window of the ghost is not looked at, since this ph has none.
+D="$PH_DIR/plugins-data/phamiliar"
+says() { until "$PH_BIN" plugins | grep -q "entry: $1"; do sleep 0.2; done; }
+says quiet
+"$PH_BIN" phamiliar "some words" && [ "$(cat "$D/say.txt")" = "some words" ] || exit 1
+P=$("$PH_BIN" new --no-focus -n release /bin/sh -c 'printf "\033]7501;state=blocked:app=demo:kind=permission:msg=$(printf "push the tag?" | base64)\033\\"; read -r _; printf "\033]7501;state=working:app=demo\033\\"; exec cat')
+says "1 waiting"
+grep -q 'needs you: push the tag?' "$D/waits.txt" || exit 1
+"$PH_BIN" press "C-a G" || exit 1
+V=$("$PH_BIN" ls --json | jq -r '.[] | select(.tab_name == "popup") | .pane')
+"$PH_BIN" wait "$V" --text 'push the tag?' --timeout 5 || exit 1
+"$PH_BIN" send "$V" --key Enter
+until "$PH_BIN" ls --json | jq -e --arg p "$P" 'any(.[]; .pane == $p and .focused)' > "$PH_DIR/null"; do sleep 0.2; done
+"$PH_BIN" send "$P" --key Enter
+says quiet
+[ ! -s "$D/waits.txt" ]
