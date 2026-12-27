@@ -3,7 +3,7 @@
 const say = args[0] || here + "/../../tmp/say.txt";
 stage.background = "#0d0718";
 const ghost = group({ id: "ghost", draggable: true });
-const image_ = stage.add(ghost).add(image({ id: "body", src: here + "/../../plugins/mascot/ghost/00.png", x: -84, y: -84, width: 168, height: 168 }));
+const image_ = stage.add(ghost).add(image({ id: "body", src: here + "/../../plugins/phamiliar/ghost/00.png", x: -84, y: -84, width: 168, height: 168 }));
 const bubble = stage.add(group({ id: "bubble", visible: false }));
 let words = "", side = 1, n = 0, until = 0;
 
@@ -30,7 +30,7 @@ function wake() { until = performance.now() + 6000; if (!moving) moving = onFram
 let moving = null, last = 0;
 function turn(t) {
   if (performance.now() > until) { moving(); moving = null; return; }
-  if (t - last > 0.08) { last = t; n = (n + 2) % 24; image_.src = here + "/../../plugins/mascot/ghost/" + String(n).padStart(2, "0") + ".png"; }
+  if (t - last > 0.08) { last = t; n = (n + 2) % 24; image_.src = here + "/../../plugins/phamiliar/ghost/" + String(n).padStart(2, "0") + ".png"; }
 }
 ghost.on("drag", () => { follow(); wake(); });
 ghost.on("drop", talk);

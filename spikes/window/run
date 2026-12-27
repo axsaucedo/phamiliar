@@ -1,7 +1,7 @@
 #!/bin/sh
 # Build the window once and start it: spikes/window/run [--pid PID of a Ghostty]. Ctrl C ends it.
 D=$(cd "$(dirname "$0")/../.." && pwd)
-P=$D/plugins/mascot
+P=$D/plugins/phamiliar
 mkdir -p "$D/tmp/bin"
 [ "$D/tmp/bin/Mascot" -nt "$P/Mascot.swift" ] || swiftc -O "$P/Mascot.swift" -o "$D/tmp/bin/Mascot" || exit 1
 [ "$1" = --build ] && exit
