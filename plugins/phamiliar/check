@@ -17,4 +17,20 @@ V=$("$PH_BIN" ls --json | jq -r '.[] | select(.tab_name == "popup") | .pane')
 until "$PH_BIN" ls --json | jq -e --arg p "$P" 'any(.[]; .pane == $p and .focused)' > "$PH_DIR/null"; do sleep 0.2; done
 "$PH_BIN" send "$P" --key Enter
 says quiet
-[ ! -s "$D/waits.txt" ]
+[ ! -s "$D/waits.txt" ] || exit 1
+# The list prints words that a stranger's program chose. A stand-in for ph hands it an escape code, and none may reach the terminal.
+cat > "$PH_DIR/fake" <<'END'
+#!/bin/sh
+printf '%s' '[{"group": "holds", "who": "demo", "message": "push\u001b]0;taken\u0007 it", "kind": "question", "pane": "p9"}]'
+END
+chmod +x "$PH_DIR/fake"
+PH_BIN="$PH_DIR/fake" PH_PLUGIN=phamiliar /usr/bin/python3 - "$(dirname "$0")/waits" <<'END'
+import fcntl, os, pty, struct, subprocess, sys, termios
+ours, theirs = pty.openpty()
+fcntl.ioctl(theirs, termios.TIOCSWINSZ, struct.pack("HHHH", 24, 80, 0, 0))
+p = subprocess.Popen([sys.argv[1]], stdin=theirs, stdout=theirs)
+seen = b""
+while b"q ends" not in seen: seen += os.read(ours, 65536)
+p.kill()
+sys.exit(not (b"taken it" in seen and b"\x1b]0;" not in seen and b"\x07" not in seen))
+END

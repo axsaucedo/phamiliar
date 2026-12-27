@@ -20,6 +20,7 @@ def show():
     for r in range(5):
         s += f"\x1b[{r + 2};3H\x1b[38;2;0;0;1m" + "".join(chr(0x10EEEE) + MARKS[r] + MARKS[c] for c in range(10)) + "\x1b[0m"
     lines = [f"{'>' if i == at else ' '} {r['who']}: {r['message'] or r['kind']}" for i, r in enumerate(rows)] or ["Nobody waits for you."]
+    lines = ["".join(c for c in l if c >= " ") for l in lines]  # the words of an agent must not steer the terminal
     first = max(0, at - (high - 5))
     for i, l in enumerate(lines[first:first + high - 4]):
         bold = "\x1b[1m" if rows and first + i == at else ""
