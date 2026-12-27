@@ -1,10 +1,11 @@
 """The wrapper while all changes under it: a larger and a smaller grid, tabs, a zoom, tmux inside, and an agent that begins to wait.
 Each step is looked at in a picture of the window: is the ghost where it should be, whole, and there only once?"""
-import json, os, pathlib, signal, subprocess, sys, time
+import json, os, pathlib, shutil, signal, subprocess, sys, time
 from PIL import Image
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE.parent), str(HERE.parent / "common")]
 import draw, stage
+TMUX = shutil.which("tmux") or "tmux"  # wherever it is installed
 out = pathlib.Path(sys.argv[1]); out.mkdir(parents=True, exist_ok=True)
 bad = 0
 def check(what, ok, more=""):
@@ -50,9 +51,9 @@ with stage.Stage("o", [sys.executable, HERE / "over.py"]) as s:
     s.ph("focus", shell); look("and back", "c6-tab-back")
     s.drag((a[0] + 110, a[1] + 90), (a[0] - 90, a[1] - 110)); s.ph("zoom", text); s.ph("focus", text); look("a pane zoomed, the ghost inside of it", "c7-zoom"); s.ph("zoom", text, "--off")
     (s.dir / "tmux.conf").write_text("set -g status-right ''\n")
-    t = s.ph("new", "-n", "tmux", "/opt/homebrew/bin/tmux", "-L", "mascot-spike", "-f", s.dir / "tmux.conf", "new", "seq 1 90; exec cat"); s.ph("focus", t); look("tmux in a pane", "c8-tmux")
-    subprocess.run(["/opt/homebrew/bin/tmux", "-L", "mascot-spike", "split-window", "-h", "while :; do date; sleep 0.2; done"], capture_output=True); look("tmux splits and prints", "c9-tmux-split")
-    subprocess.run(["/opt/homebrew/bin/tmux", "-L", "mascot-spike", "kill-server"], capture_output=True)
+    t = s.ph("new", "-n", "tmux", TMUX, "-L", "mascot-spike", "-f", s.dir / "tmux.conf", "new", "seq 1 90; exec cat"); s.ph("focus", t); look("tmux in a pane", "c8-tmux")
+    subprocess.run([TMUX, "-L", "mascot-spike", "split-window", "-h", "while :; do date; sleep 0.2; done"], capture_output=True); look("tmux splits and prints", "c9-tmux-split")
+    subprocess.run([TMUX, "-L", "mascot-spike", "kill-server"], capture_output=True)
     s.ph("close", t)
     f = s.ph("new", "--right", shell, "-n", "flood", "/bin/sh", "-c", "while :; do seq 1 100000; done"); time.sleep(2); look("a pane that prints without end", "c9-flood"); s.ph("close", f)
     # An agent that ph knows as one, and ph's own feed of news.

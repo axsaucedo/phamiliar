@@ -1,8 +1,9 @@
 """The wrapper in a real window: hover, speak, drag, drop, a popup, a zoom, a tab, tmux inside. Pictures and a film go to the folder given."""
-import json, pathlib, subprocess, sys, time
+import json, pathlib, shutil, subprocess, sys, time
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 import stage
+TMUX = shutil.which("tmux") or "tmux"  # wherever it is installed
 out = pathlib.Path(sys.argv[1]); out.mkdir(parents=True, exist_ok=True)
 def check(what, ok): print("ok   " if ok else "WRONG", what, flush=True)
 with stage.Stage("o", [sys.executable, HERE / "over.py"]) as s:
@@ -30,9 +31,9 @@ with stage.Stage("o", [sys.executable, HERE / "over.py"]) as s:
         s.shot(out / "popup.png"); s.hand("\x1b[27u"); time.sleep(0.6)
         s.ph("zoom", text); time.sleep(0.6); s.shot(out / "zoom.png"); s.ph("zoom", text, "--off"); time.sleep(0.4)
         (s.dir / "tmux.conf").write_text("set -g status-right ''\n")
-        t = s.ph("new", "--no-focus", "-n", "tmux", "/opt/homebrew/bin/tmux", "-L", "mascot-spike", "-f", s.dir / "tmux.conf", "new", "echo tmux inside ph; seq 1 30; exec cat"); s.ph("focus", "tmux"); time.sleep(1)
+        t = s.ph("new", "--no-focus", "-n", "tmux", TMUX, "-L", "mascot-spike", "-f", s.dir / "tmux.conf", "new", "echo tmux inside ph; seq 1 30; exec cat"); s.ph("focus", "tmux"); time.sleep(1)
         s.shot(out / "tab-tmux.png")
-        subprocess.run(["/opt/homebrew/bin/tmux", "-L", "mascot-spike", "kill-server"], capture_output=True)
+        subprocess.run([TMUX, "-L", "mascot-spike", "kill-server"], capture_output=True)
         s.ph("focus", shell); time.sleep(0.5); s.shot(out / "back.png")
         print(subprocess.run([stage.tool("resize"), str(s.gh), "in"], capture_output=True, text=True).stdout.strip()); time.sleep(1); s.shot(out / "smaller.png")
         # What it costs. The panes print twice a second all the while.

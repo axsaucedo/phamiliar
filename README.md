@@ -15,7 +15,7 @@ The same plugin from the command line, with what each command really prints:
 - macOS. It was built and tested on macOS 27 on Apple silicon only.
 - [Ghostty](https://ghostty.org). It was tested with 1.4.0. The ghost looks for a window of Ghostty, so it shows in no other terminal.
 - [phactory](https://github.com/axsaucedo/phactory) with `ph` on your `PATH`. It was tested with ph 0.1.0.
-- Apple's command line tools (`xcode-select --install`), for `swiftc`, `/usr/bin/python3` and `make`. Nothing outside Python's standard library is used.
+- Apple's command line tools (`xcode-select --install`), for `swiftc`, `/usr/bin/python3` and `make`. The plugin uses nothing outside Python's standard library.
 - `jq`, only for `make test`.
 
 ## Try it
@@ -69,7 +69,7 @@ The plan is that ph floats the ghost itself, and then the macOS window goes. [do
 
 ## Five ways to make a ghost hover
 
-Before the plugin there were five trials: a picture inside a pane, a scene of a 2D engine, a popup of ph, a wrapper round ph, and the macOS window. Two of them work. [docs/findings.md](docs/findings.md) shows each in pictures and says what breaks, and `spikes/see over` or `spikes/see window` opens one in a Ghostty window of its own for you to try.
+Before the plugin there were five trials: a picture inside a pane, a scene of a 2D engine, a popup of ph, a wrapper round ph, and the macOS window. Two of them work. [docs/findings.md](docs/findings.md) shows each in pictures and says what breaks, and `spikes/see over` or `spikes/see window` opens one in a Ghostty window of its own for you to try. The trials in `spikes/` need more than the plugin does: Pillow, `rsvg-convert` to draw the frames again, tmux on your `PATH` for the two that put tmux in a pane, and `e2d` for the scene of the 2D engine.
 
 ## How it is checked
 
