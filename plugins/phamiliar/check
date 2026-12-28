@@ -7,7 +7,7 @@ says quiet
 "$PH_BIN" phamiliar "some words" && [ "$(cat "$D/say.txt")" = "some words" ] || exit 1
 "$PH_BIN" phamiliar "-5 tests failed" && [ "$(cat "$D/say.txt")" = "-5 tests failed" ] || exit 1  # words may begin with a dash
 "$PH_BIN" phamiliar -h | grep -q WORDS && [ "$(cat "$D/say.txt")" = "-5 tests failed" ] || exit 1
-P=$("$PH_BIN" new --no-focus -n release /bin/sh -c 'printf "\033]7501;state=blocked:app=demo:kind=permission:msg=$(printf "push the tag?" | base64)\033\\"; read -r _; printf "\033]7501;state=working:app=demo\033\\"; exec cat')
+P=$("$PH_BIN" new --no-focus -n release /bin/sh -c 'printf "\033]7501;state=blocked:app=demo:kind=permission:msg=$(printf "push the tag?" | base64)\033\\"; until [ -e "$PH_DIR/answered" ]; do sleep 0.2; done; printf "\033]7501;state=working:app=demo\033\\"; exec cat')
 says "1 waiting"
 grep -q 'needs you: push the tag?' "$D/waits.txt" || exit 1
 "$PH_BIN" press "C-a G" || exit 1
@@ -15,7 +15,7 @@ V=$("$PH_BIN" ls --json | jq -r '.[] | select(.tab_name == "popup") | .pane')
 "$PH_BIN" wait "$V" --text 'push the tag?' --timeout 5 || exit 1
 "$PH_BIN" send "$V" --key Enter
 until "$PH_BIN" ls --json | jq -e --arg p "$P" 'any(.[]; .pane == $p and .focused)' > "$PH_DIR/null"; do sleep 0.2; done
-"$PH_BIN" send "$P" --key Enter
+: > "$PH_DIR/answered"  # ph lets only the person's keyboard answer a permission, so the stand-in looks for this file
 says quiet
 [ ! -s "$D/waits.txt" ] || exit 1
 # The list prints words that a stranger's program chose. A stand-in for ph hands it an escape code, and none may reach the terminal.
