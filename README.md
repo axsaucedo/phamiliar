@@ -45,7 +45,7 @@ ph phamiliar --hide              # the ghost goes, and --show brings it back
 | click beside it, also in a clear corner of its picture | the click goes to the pane under it |
 | `C-a G` | a list of who waits. Enter goes to that pane, `h` hides the ghost, `q` closes the list |
 
-Who waits comes from `ph waiting`: those whose question or permission is open, and not those that have only finished.
+Who waits comes from `ph waiting`: those whose question or permission is open, and not those that have only finished. To see it without an agent, type `ph needs "look at the plan"` in one pane, and `ph needs --done` when you have seen it.
 
 To take it out again, remove the link `~/.ph/plugins/phamiliar` and type `ph restart`. Your tabs come back and agents are resumed, but other programs in panes end. Until you do that, `ph phamiliar --hide` keeps the ghost away.
 
@@ -77,9 +77,9 @@ Before the plugin there were five trials: a picture inside a pane, a scene of a 
 
 | Check | What it does | State |
 |---|---|---|
-| `make test` | `ph plugins test phamiliar`: in a ph of its own without a window, a stand-in asks, the plugin's entry and the line of the bubble say so, `C-a G` and Enter go to its pane, and after the answer it is quiet | passed on 27 December 2026, in about ten seconds |
-| `make try` | the same in a real Ghostty window behind the others, with 17 checks that also look at the window of the ghost: it comes with the window, grows for a bubble, hides and shows, returns to its place, and goes when ph goes | passed on 27 December 2026 by the project's record. It needs a screen and ffmpeg, and was not run again for this page |
-| `make film` | draws the second film above again from what the commands print | ran on 27 December 2026 |
+| `make test` | `ph plugins test phamiliar`: in a ph of its own without a window, a stand-in asks, the plugin's entry and the line of the bubble say so, `C-a G` and Enter go to its pane, and after the answer it is quiet | passed on 28 December 2026, in five seconds |
+| `make try` | the same in a real Ghostty window behind the others, with 17 checks that also look at the window of the ghost: it comes with the window, grows for a bubble, hides and shows, returns to its place, and goes when ph goes | passed on 27 December 2026 by the project's record. It needs a screen and ffmpeg. It answers its stand-in with `ph send`, which ph has refused since then, so its last steps would fail |
+| `make film` | draws the second film above again from what the commands print | ran on 27 December 2026. It stands still at the answer with the ph of today, for the same reason |
 
 Not checked by anything: a real hand, a real agent such as Claude Code or Codex behind the question, full screen, a second display, and two windows on one ph. `adrs/` says how the parts work and why.
 
