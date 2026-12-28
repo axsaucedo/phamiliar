@@ -14,7 +14,7 @@ The same plugin from the command line, with what each command really prints:
 
 - macOS. It was built and tested on macOS 27 on Apple silicon only.
 - [Ghostty](https://ghostty.org). It was tested with 1.4.0. The ghost looks for a window of Ghostty, so it shows in no other terminal.
-- [phactory](https://github.com/axsaucedo/phactory) with `ph` on your `PATH`. It was tested with ph 0.1.0.
+- [phactory](https://github.com/axsaucedo/phactory) with `ph` on your `PATH`. Its page says how to install it. It was tested with ph 0.1.0.
 - Apple's command line tools (`xcode-select --install`), for `swiftc`, `/usr/bin/python3` and `make`. The plugin uses nothing outside Python's standard library.
 - `jq`, only for `make test`.
 
@@ -28,7 +28,7 @@ make test     # the plugin's own test, in a ph of its own that nobody sees
 make run      # links the plugin into ~/.ph/plugins and starts it in your ph
 ```
 
-The first start builds the window of the ghost, which takes some seconds. Then, from any pane of ph:
+Type `make run` in a pane of the ph that you use. The first start builds the window of the ghost, which takes some seconds. Then the ghost stands at the bottom right of the window and is quiet, until somebody waits for you or you give it words, from any pane of ph:
 
 ```sh
 ph phamiliar "I can hear you"    # the ghost says it
@@ -45,7 +45,9 @@ ph phamiliar --hide              # the ghost goes, and --show brings it back
 | click beside it, also in a clear corner of its picture | the click goes to the pane under it |
 | `C-a G` | a list of who waits. Enter goes to that pane, `h` hides the ghost, `q` closes the list |
 
-To take it out again, remove the link `~/.ph/plugins/phamiliar` and restart ph.
+Who waits comes from `ph waiting`: those whose question or permission is open, and not those that have only finished.
+
+To take it out again, remove the link `~/.ph/plugins/phamiliar` and type `ph restart`. Your tabs come back and agents are resumed, but other programs in panes end. Until you do that, `ph phamiliar --hide` keeps the ghost away.
 
 **Without ph,** `make window` puts the ghost over the front window of Ghostty, and `spikes/say "any words"` in another terminal fills its bubble. Ctrl C ends it.
 
