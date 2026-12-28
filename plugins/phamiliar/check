@@ -6,6 +6,9 @@ says() { until "$PH_BIN" plugins | grep -q "entry: $1"; do sleep 0.2; done; }
 says quiet
 "$PH_BIN" phamiliar "some words" && [ "$(cat "$D/say.txt")" = "some words" ] || exit 1
 "$PH_BIN" phamiliar "-5 tests failed" && [ "$(cat "$D/say.txt")" = "-5 tests failed" ] || exit 1  # words may begin with a dash
+long() { perl -e 'print "\xc3\xa9" x shift' "$1"; }
+"$PH_BIN" phamiliar "$(long 400)" && [ "$(cat "$D/say.txt")" = "$(long 300)" ] || exit 1  # a letter of two bytes is one, and is never cut in half
+"$PH_BIN" phamiliar "-5 tests failed" || exit 1
 "$PH_BIN" phamiliar -h | grep -q WORDS && [ "$(cat "$D/say.txt")" = "-5 tests failed" ] || exit 1
 P=$("$PH_BIN" new --no-focus -n release /bin/sh -c 'printf "\033]7501;state=blocked:app=demo:kind=permission:msg=$(printf "push the tag?" | base64)\033\\"; until [ -e "$PH_DIR/answered" ]; do sleep 0.2; done; printf "\033]7501;state=working:app=demo\033\\"; exec cat')
 says "1 waiting"
