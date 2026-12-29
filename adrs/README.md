@@ -34,7 +34,7 @@ There is no server and no port. The state is four small files in `plugins-data/p
 | `make test` | the plugin's own test, in a ph of its own that nobody sees |
 | `make try` | the plugin in a real Ghostty window behind the others, which needs a screen |
 | `make film` | draws `docs/film.svg` again |
-| `make clean` | removes `tmp/` |
+| `make clean` | removes what make wrote into `tmp/`, and leaves all else there |
 
 ## Where things are
 

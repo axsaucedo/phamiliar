@@ -38,6 +38,7 @@ try: ## the plugin in a real Ghostty window behind the others, with a film; need
 film: ## draw docs/film.svg again from what the commands really print
 	@python3 docs/film.py
 
-clean: ## remove tmp/ and what Python left in the clone
-	@rm -rf tmp
+clean: ## remove what make wrote into tmp/ and what Python left in the clone; all else in tmp/ stays
+	@rm -rf tmp/ph tmp/shots tmp/bin tmp/p tmp/film
+	@rmdir tmp 2>/dev/null || true
 	@find . -name __pycache__ -prune -exec rm -rf {} +
