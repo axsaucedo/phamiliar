@@ -32,7 +32,7 @@ Each is one measurement of 5 to 10 seconds. A key through the wrapper: 0.089 ms 
 
 ## Not tried
 
-A real hand, a resize with the wrapper (this terminal has no accessibility permission, so no window could be resized), full screen, a second display, two windows on one ph, iTerm2, and an agent that really asks.
+A real hand, a resize with the wrapper (it needs the accessibility permission of macOS, so no window was resized), full screen, a second display, two windows on one ph, iTerm2, and an agent that really asks.
 
 ## Is another round needed?
 
