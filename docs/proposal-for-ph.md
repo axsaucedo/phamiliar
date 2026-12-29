@@ -1,8 +1,8 @@
 # Proposal for ph: a ghost that floats over the panes
 
-**Read [the smallest change](floating-in-ph.md) first.** It is half a page and takes the place of this one for the first version: the ghost is a plugin, ph floats its picture, and the shader stays as it is. This page is the background: the bytes, the costs, the traps, and what a fuller version would take.
+**This is the proposal as it was on 27 December 2026.** ph floats a picture of a plugin since, in a simpler form, and [How the ghost floats in ph](floating-in-ph.md) says how. The ghost became a mascot that says nothing about who waits, so parts 1, 2, 3D and 9 here are not what it does. The page stays for what was measured: the bytes, the costs and the traps of a picture over the text.
 
-It is written for whoever builds this into [ph](https://github.com/axsaucedo/phactory), and needs nothing else from this repository to begin. The four choices of [part 9](#9-what-was-decided) were made on 27 December 2026. Nothing of it is built.
+It was written for whoever builds this into [ph](https://github.com/axsaucedo/phactory). "Today" and "the wrapper" in it mean that day and the trial in `spikes/over/`.
 
 Places in ph's code are as of commit `a3472aac` of 26 December 2026. Look them up again, since ph moves fast.
 

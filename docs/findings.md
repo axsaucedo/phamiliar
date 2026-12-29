@@ -1,6 +1,6 @@
 # A ghost that hovers in ph: five routes, and what works
 
-Research of 26 and 27 December 2026 into one question: can a small figure float over the panes of [ph](https://github.com/axsaucedo/phactory), with a speech bubble that any program can fill, and be dragged and dropped anywhere? Yes. Two of the five routes do all of it without a change to ph: the ghost floats over the panes, the text under it stays, you can drag and drop it, and any program can fill its bubble.
+Research of 26 and 27 December 2026 into one question: can a small figure float over the panes of [ph](https://github.com/axsaucedo/phactory), with a speech bubble that any program can fill, and be dragged and dropped anywhere? Yes. Two of the five routes did all of it without a change to ph: the ghost floats over the panes, the text under it stays, you can drag and drop it, and any program can fill its bubble.
 
 ![The ghost says which agent waits](pictures/speaks.png)
 
@@ -8,13 +8,11 @@ This is a real Ghostty window with a ph of its own and made-up panes. A stand-in
 
 ## The answer in short
 
-**The macOS window works best today,** and it is what the plugin in [plugins/phamiliar](../plugins/phamiliar) uses: ph starts it, it says who waits, `ph phamiliar "words"` makes it speak, and `C-a G` lists who waits, where Enter takes you there.
+**Of the five, the macOS window worked best.**
 
-![It speaks, an agent asks, and C-a G shows who waits](pictures/plugin-row.png)
+**ph is the right place for it.** It knows where the panes are and where the mouse is. After this research ph got a float for plugins, and the plugin in [plugins/phamiliar](../plugins/phamiliar) uses that and none of the five routes. [How the ghost floats in ph](floating-in-ph.md) describes it. The plugin is a mascot with jokes and doesn't say who waits, as the ghost of these trials does.
 
-**ph is the right place for it in the end.** ph knows which agent waits, where the panes are and where the mouse is. With ph holding the picture the macOS window goes, and a click can lead to the pane that waits. [The smallest change in ph for that](floating-in-ph.md) is half a page, and [the longer proposal](proposal-for-ph.md) has the bytes, the costs and the traps. Neither is built.
-
-**Two limits of the plugin as it is.** A click on the ghost only hides the bubble: ph lets a plugin take you to another pane only after you typed in the plugin's own pane, so `C-a G` and Enter do that. And it follows the front window of Ghostty: with ph in one window and something else in another, it stands over the one in front.
+The rest of this page is the research as it was on 27 December 2026. "Today" in it means that day.
 
 **What no trial covers.** Every drag and click here was made by a program, in the same form as real ones, and no person has dragged it for a day. Every agent that asked was a small program that reports its state as agents do.
 
@@ -59,13 +57,13 @@ flowchart TD
 | 2. e2d in a pane | no, it fills its pane | only in its pane, smooth | yes | 0.2% of a core | no, but good for a home of its own |
 | 3. Popup of ph | no, all else is blurred | no | yes | as e2d | no |
 | **4. Wrapper round ph** | **yes** | **yes, to the pixel** | **yes** | **0.4%** | **works, cut at the lines between panes** |
-| **5. macOS window** | **yes** | **yes, to the pixel** | **yes** | **about 1%** | **works best today** |
+| **5. macOS window** | **yes** | **yes, to the pixel** | **yes** | **about 1%** | **worked best** |
 
 The two that work, in pictures: [the window](#5-a-macos-window-that-follows-ghostty) and [the wrapper](#4-a-wrapper-round-ph). You need not run anything to judge them.
 
 One percent of a core is nothing you would notice. While the ghost moves, the wrapper makes Ghostty work about 3% more, and at rest nothing more.
 
-Each command below runs from the root of a clone and opens a new Ghostty window in front, with a ph of its own and made-up panes. Your own ph is not touched. Close the window to end it. In another terminal, `spikes/say "any words"` fills the bubble.
+Each command below runs from the root of a clone and opens a new Ghostty window behind the others, with a ph of its own and made-up panes. Your own ph is not touched. Close the window to end it, or it closes after 10 minutes. The trials were not run again since their ghost moved to `spikes/frames/` on 28 December 2026. In another terminal, `spikes/say "any words"` fills the bubble.
 
 ### 5. A macOS window that follows Ghostty
 
@@ -140,7 +138,7 @@ spikes/see popup
 
 The lesson for the bubble: one short line, and a click that leads to the rest.
 
-## What ph would need
+## What the research asked of ph
 
 ![How it would go in ph](pictures/in-ph.png)
 
@@ -159,7 +157,7 @@ sequenceDiagram
     P->>Y: the pane that waits comes to the front
 ```
 
-This is a proposal, and nothing in ph was changed. Here it is in short. [The whole proposal](proposal-for-ph.md) is a page of its own.
+This was the proposal, in short. ph's float is simpler: a plugin says the picture and the place, the shader is as it was, and there is no `ph say`. [The whole proposal](proposal-for-ph.md) is a page of its own.
 
 1. **A figure that floats.** ph sends the picture to each window itself, above the text, and again after it has cleared the screen. It keeps the place as a share of the window, so that it fits after a resize. The wrapper shows that Ghostty does its part.
 2. **The mouse first.** Before a click goes to a pane, ph looks whether it is on the ghost. If so the ghost has the mouse until you let go, as ph does already when you move the line between two panes.
@@ -189,8 +187,8 @@ A terminal without the shader or without pictures shows no ghost and loses nothi
 
 ## Where to read more
 
-- [The smallest change in ph for it](floating-in-ph.md), and [the plugin](../plugins/phamiliar)
-- [The proposal for ph](proposal-for-ph.md)
+- [How the ghost floats in ph now](floating-in-ph.md), and [the plugin](../plugins/phamiliar)
+- [The proposal for ph](proposal-for-ph.md), as it was on 27 December 2026
 - What was tried and measured: [round 1](../.github/adrs/001-mascot/research/round-1-findings.md), [round 2](../.github/adrs/001-mascot/research/round-2-findings.md)
 - [What exists already](../.github/adrs/001-mascot/research/what-exists.md)
 - [The question as it was asked at the start](../.github/adrs/001-mascot/research/proposed-research.md)

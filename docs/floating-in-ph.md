@@ -1,31 +1,48 @@
-# The ghost floats in ph: the smallest change
+# How the ghost floats in ph
 
-A proposal for [ph](https://github.com/axsaucedo/phactory), of 27 December 2026. Nothing of it is built. The guess for it is 150 to 200 lines in ph. Four things are decided: the ghost floats in ph itself, it speaks only when somebody waits, a click goes to that pane, and there is one ghost for all of ph.
-
-**The idea: ph keeps the ghost inside of one pane, and then the shader need not change.** ph's shader cuts a picture only between panes and behind a popup. Within a pane it was whole in every trial. So the ghost may be dragged anywhere, and when you let go it slides to the nearest place that is wholly inside of a pane. The same happens when the layout changes. The option that lost is to tell the shader where the ghost is: all its numbers are in use.
-
-**One new line for a feed.** ph has one float in all. The first plugin that asks has it.
+ph draws the ghost itself, and a plugin asks for it with one line of its feed. The state is that of 29 December 2026, when the public [phactory](https://github.com/axsaucedo/phactory) did not have this yet.
 
 ```
-{"op":"float","picture":"/whole/path/00.png","rows":5,"text":"release needs you: may I push?"}
+{"op":"float","picture":"BASE64 OF A PNG","shape":["....#####.","...#######","..########",".########.","...##.##.."],"place":[80,3]}
 {"op":"float"}
 ```
 
-The second takes it away, and so does the end of the feed. When you click it, that feed gets `{"event":"pressed"}`.
+The first line shows the picture or moves it, and the second takes it away. The end of the feed does that too.
 
-**Four pieces in ph:**
+- **`picture`** is a PNG of at most 1 MB and 200000 pixels. Where it is clear, the text shows through. An empty one keeps the picture that ph has, so a step of a flight sends only the place.
+- **`shape`** says which cells it covers, in at most 5 rows of 40. A `#` takes the mouse, in at most 50 cells, and a `.` leaves it to the pane under it.
+- **`place`** is a column and a row, and may lie between two cells, so the ghost can glide.
 
-1. **The picture.** Sent once to each window that shows pictures, and placed over the text (`z=11`, `C=1`) in the same update as the frame. Again after the screen was cleared, and in a new size when the size of a cell changes, which now follows the terminal in use. In `src/core/render.rs`, beside the pictures of panes.
-2. **The bubble.** ph draws `text` in cells, as it draws a note, in the same pane as the ghost. It stands only over the top rows of that pane, so that it never covers the row with an agent's question or its input. In a pane that is too small there is no bubble. The ghost begins at the top right, so that the two stand together.
-3. **The mouse.** In `fn mouse` of `src/core/keys.rs`, after ph's own drags and before all else: a press on the ghost is a new kind of drag. If it did not move, it was a click. The box of the ghost is enough, and cells are enough.
-4. **The click counts as yours.** After a click `may_move` lets the feed take you to a pane, once. The plugin then runs `ph focus` for the pane that waits. The click allows this one thing only: no popup, no key, no answer in your name.
+ph tells the feed where the panes in front are, and when the ghost is held, moved and dropped. The feed says the new place itself.
 
-**Left out on purpose:** motion, several floats, drags by the pixel, a place over the gaps. Each can come later without a change to the line above. While a popup is open the ghost is blurred with all the rest.
+```mermaid
+sequenceDiagram
+    participant Y as You
+    participant P as ph
+    participant F as The feed
+    P->>F: among: where the panes are
+    F->>P: float: picture, shape and place
+    Y->>P: you press on the ghost
+    P->>F: held, at this cell
+    Y->>P: you drag it
+    P->>F: moved, to this cell
+    F->>P: float: the new place
+    Y->>P: you let go
+    P->>F: dropped, at this cell
+    F->>P: float: a place inside of one pane
+```
 
-**What it saves:** the macOS window with about 200 lines of Swift, the search for that window ten times a second, and 1% of a processor core at rest. Then it works in each terminal that ph gives pictures to.
+## What ph keeps for itself
 
-**How to see that it works:** a workflow drags it over a gap and finds it inside of a pane, clicks it and is in the pane that waits, and clicks beside it and is in the pane under it. A picture of a real Ghostty window shows one whole ghost after a resize, another tab and a zoom.
+- There is one float in all of ph, and the first plugin that asks has it.
+- It never covers the tab row, the status line or the sidebar.
+- ph hides it while a popup or a list is open, while a tab gets a name, while you select, where the cursor is, in the tab of the phantom and over a pane that asks.
+- It never has a key.
 
-**Not tried:** the bubble in cells, and how the slide feels. A pane smaller than the ghost has no room for it: ph then takes the largest pane, and hides it if none is large enough.
+## What a plugin still can't do
 
-What the wrapper showed about pictures over text, with the bytes, the costs and the traps, is in [the longer proposal](proposal-for-ph.md).
+- Rest on the line between two panes: ph draws over it there. So the ghost slides into one pane.
+- Give ph words for a bubble. The plugin draws its bubble into the picture, with letters that don't follow the font of the terminal.
+- Take you to a pane by a click on the ghost. phamiliar doesn't need that, since it says nothing about who waits.
+
+[The proposal of 27 December 2026](proposal-for-ph.md) asked for more than this, and [the findings](findings.md) show what was tried before.
