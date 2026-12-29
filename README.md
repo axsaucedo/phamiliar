@@ -63,7 +63,7 @@ Before ph could float a picture there were five trials: a picture inside a pane,
 | Check | What it does | State |
 |---|---|---|
 | `make test` | three small tests without a window. `make clean` leaves what is not its own, a picture that ph refuses is written down as an error, and the ghost runs for 12 seconds in a ph of its own that refuses nothing of it | passed on 29 December 2026, in 15 seconds |
-| `make try` | the ghost in a real Ghostty window behind the others: it flies, is dragged, dropped and tells jokes. It checks that the place is kept, that ph refused nothing and that all is closed at the end, and takes pictures for you to look at | passed on 28 December 2026 by the project's record, and was not run again since. It needs a screen |
+| `make try` | the ghost in a real Ghostty window behind the others: it flies, is dragged, dropped and tells jokes. It checks that the place is kept, that ph refused nothing and that all is closed at the end, and takes pictures for you to look at. It needs `swiftc` | passed on 28 December 2026 by the project's record, and was not run again since. It needs a screen |
 
 Not checked by anything: a real hand, a real agent such as Claude Code or Codex that finishes, a day of use, what it costs in processor time and battery, another terminal than Ghostty, full screen, a second display, and two windows on one ph. That the ghost hides over a pane that asks is ph's part, and no test here looks at it. `adrs/` says how the parts work and why.
 
