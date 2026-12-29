@@ -4,23 +4,22 @@ These files say what phamiliar is today, one file for each area. They are the si
 
 | File | Covers |
 |---|---|
-| [plugin.md](plugin.md) | The plugin of ph in `plugins/phamiliar/`: its feed, its command, its list of who waits, the macOS window with the ghost, and its test |
+| [plugin.md](plugin.md) | The plugin of ph in `plugins/phamiliar/`: how it floats, flies, reacts and jokes, and its tests |
 | [spikes.md](spikes.md) | The five routes of the research in `spikes/`, the stage they run on, and how pictures and films are made |
 
 ## What it is
 
-phamiliar is a plugin of [ph](https://github.com/axsaucedo/phactory), a terminal multiplexer for coding agents. A small ghost floats over the Ghostty window that shows ph and says in a speech bubble which agent waits for you. It needs macOS and Ghostty.
+phamiliar is a plugin of [ph](https://github.com/axsaucedo/phactory), a terminal multiplexer for coding agents. A small ghost flies over the panes, can be dragged, and rarely tells a joke. It is a mascot and says nothing about your agents. It needs macOS, a terminal that shows pictures, and a ph whose feeds have `float`.
 
 ## What runs
 
 | Process | Started by | Does |
 |---|---|---|
-| `plugins/phamiliar/feed` | ph, for as long as ph runs | reads from ph who waits, writes the line for the bubble, starts and ends the window |
-| `Mascot`, built from `plugins/phamiliar/Mascot.swift` | the feed, one for a window of ph | the see-through macOS window with the ghost and its bubble |
-| `plugins/phamiliar/waits` | ph, in a popup, on `C-a G` | lists who waits, and Enter goes to that pane |
-| `plugins/phamiliar/phamiliar` | you, as `ph phamiliar WORDS` | writes the words for the bubble, or hides and shows the ghost |
+| `plugins/phamiliar/feed` | ph, for as long as ph runs | decides where the ghost is and what face it has, and tells ph, which draws it |
+| `ph feed phamiliar` | the feed | the line to ph and back |
+| `plugins/phamiliar/say` | the feed, for a moment at each joke | draws the ghost with its bubble |
 
-There is no server and no port. The state is four small files in `plugins-data/phamiliar/` in the folder of ph (`~/.ph`): `say.txt`, `waits.txt`, `place.txt` and `hidden`, and beside them the built `Mascot`.
+There is no server and no port. The state is `plugins-data/phamiliar/place.json` in the folder of ph (`~/.ph`), and errors are in `feed.log` beside it.
 
 ## How to run it
 
@@ -28,21 +27,19 @@ There is no server and no port. The state is four small files in `plugins-data/p
 
 | Command | Does |
 |---|---|
-| `make setup` | checks that ph, swiftc, python3 and jq are there, and installs nothing |
+| `make setup` | checks that ph, python3 and jq are there, and installs nothing |
 | `make run` | links the plugin into your ph and starts it |
-| `make window` | the ghost without ph, over the front window of Ghostty |
-| `make test` | the plugin's own test, in a ph of its own that nobody sees |
+| `make test` | the tests, in a ph of their own that nobody sees |
 | `make try` | the plugin in a real Ghostty window behind the others, which needs a screen |
-| `make film` | draws `docs/film.svg` again |
 | `make clean` | removes what make wrote into `tmp/`, and leaves all else there |
 
 ## Where things are
 
 | Folder | Holds |
 |---|---|
-| `plugins/phamiliar/` | the plugin, and the 24 frames of the ghost in `plugins/phamiliar/ghost/` |
+| `plugins/phamiliar/` | the plugin, and the 16 pictures of the ghost in `plugins/phamiliar/ghost/` |
 | `plugins/try.py` | the plugin tried in a real window |
 | `spikes/` | the five routes of the research, and the stage and tools they share |
-| `tests/` | the check of `make clean` |
-| `docs/` | the findings, the two proposals for ph, pictures, and the film with its script |
+| `tests/` | the checks of `make clean` and of what ph refuses |
+| `docs/` | the findings, how the ghost floats in ph, the proposal of before, and pictures |
 | `.github/adrs/001-mascot/` | the design record of the research |

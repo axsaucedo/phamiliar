@@ -1,65 +1,62 @@
 # The plugin
 
-Scope: `plugins/phamiliar/`, `plugins/try.py`
+Scope: `plugins/phamiliar/`, `plugins/try.py`, `tests/`
 
-The plugin makes a ghost float over the window of ph and say who waits. ph gives a plugin a feed, a command, a key with a popup, and a test, but no way to draw over its panes. So the plugin brings a small macOS window of its own, and everything else goes through what ph offers. It runs only on macOS with Ghostty.
+The plugin is a ghost that flies over the panes of ph, can be dragged, and now and then pulls a face or tells a joke. It is only a feed of ph: it has no command, key, view or entry. It needs a ph whose feeds have `float`, a terminal that shows pictures, and macOS for the bubble.
 
-## ph starts and ends everything
+## ph draws the ghost
 
-`plugins/phamiliar/plugin.conf` names the four programs. ph runs `feed` for as long as it runs, and the feed starts the window. When ph goes, the feed reads the end of its input and leaves at once (`hear` in `feed`), and the window is killed with it.
+The feed prints a line with a picture, its shape in cells and its place, and ph shows it above the text of all panes (`say` in `feed`). ph hides it by itself while a popup or a list is open, while you select, where the cursor is, in the tab of the phantom and over a pane that asks. ph ends the feed when it ends.
 
-Why: nothing is left running when ph is closed, and there is nothing to start by hand.
+Why: ph knows where the panes, the cursor and the mouse are. A window of macOS over the terminal has to guess all that, and it needs a program of its own.
 
-## Who waits comes from ph's own list
+## It is a mascot and no messenger
 
-The feed reads the `waiting` events of `ph feed` and keeps only the rows whose group is `holds`. The bubble says the first row as `WHO needs you: MESSAGE`, cut at 300 characters, and `(and N more)` for the others. The entry in ph's sidebar says `N waiting` or `quiet`.
+It says nothing about who waits and names no agent. When an agent finishes or breaks off, or a pane is new, it reacts only half of the time, and at most once in 2 minutes (`react`). A click only surprises it.
 
-Why: ph already knows who is blocked and what they ask. A second list would go wrong, and no agent has to learn anything new.
+Why: ph has a list of who waits. If the ghost reacted each time, it would be a signal that you have to watch.
 
-## Files carry the words
+## It rests only inside of one pane
 
-The feed writes the line of who waits to `waits.txt`. `ph phamiliar WORDS` writes to `say.txt`, without control characters and at most 300 characters. The window watches both files and shows the first that is not empty, with `waits.txt` first (`say` in `Mascot.swift`).
+`inside` finds the nearest place that is wholly in one pane with room for it. It is used after a drag, for the end of each flight and when the panes change. In flight, and while it is held, it may cross the lines.
 
-Why: any program or agent can run one command or write one file. There is no protocol to speak and no server to keep up.
+Why: ph draws over the lines between panes, so a ghost that rests on one would be cut.
 
-## The ghost is a macOS window that follows Ghostty
+## The place is kept as shares
 
-`Mascot.swift` opens a borderless, see-through panel that never takes the focus and is in no Dock. Ten times a second it asks macOS for the bounds of the Ghostty window and places itself just over it (`follow` and `place`). The feed finds the Ghostty that shows this ph by looking who is at the other end of ph's socket (`client` in `feed`) and gives its process id as `--pid`.
+Where you drop it is saved as two numbers from 0 to 1 in `plugins-data/phamiliar/place.json` in the folder of ph. Its trips go round that place, and after a drop it stays for a minute.
 
-Why: a program in a pane can only write on its own part of the screen, and ph's shader paints over pictures between panes. A window of the system is the one way to hover over all panes without a change to ph. Bounds of windows need no permission from macOS, and titles would.
+Why: shares still fit after the window changes its size. The plugin's own folder may not change, since ph turns off a plugin that was added when its files are others.
 
-## The place is kept as a share of the window
+## A thread listens, and the main one moves
 
-`at` in `Mascot.swift` is the middle of the ghost as two numbers from 0 to 1, saved to `place.txt` when it is dropped. The bubble stands at the left of the ghost when the ghost is in the right half, and else at its right.
+`hear` reads what ph says and puts it in a queue. When the ghost is taken or the panes change, it also sets `stir`, on which every flight, face and joke waits, so they end at once.
 
-Why: the place then fits after the window changes its size, and the bubble stays inside the window.
+Why: a hand must not wait until a flight is over.
 
-## Clicks beside the ghost go to the terminal
+## The bubble is part of the picture
 
-macOS gives a window every click inside its box, clear or not. So while the pointer is on no solid pixel of the ghost and not on the bubble, the panel ignores the mouse (`ours` and `follow`).
+`say` draws the ghost with the bubble beside it as one PNG, with AppKit through `osascript`, at the side where the pane has more room. The cells of the bubble are `.` in the shape, so a click there goes to the pane. If the bubble doesn't fit into the pane, the ghost tells no joke. The jokes are the lines of `jokes.txt`.
 
-Why: the ghost stands over text that you work in. It may not eat a click that was meant for the pane under it.
+Why: ph has one float, so the ghost and its bubble have to be one picture. AppKit is on every Mac, so nothing has to be installed or built.
 
-## It moves for six seconds and then rests
+## The pictures are drawn once and kept
 
-After new words, a click or a drag the ghost glides for 6 seconds at 12 pictures a second, and then its timer ends (`wake`).
+`plugins/phamiliar/ghost/` has 16 PNGs, 8 for each side, and `shapes.json` with the cells that each covers. `spikes/common/ghost.py` draws them.
 
-Why: every step makes macOS paint. At rest the window costs about 1% of a core, which is the timer that looks for Ghostty.
+Why: the plugin then needs no program for drawing. The shape comes from the picture, so clicks beside the ghost reach the pane.
 
-## A click hides the bubble, and C-a G leads to the pane
+## What ph refuses is written down
 
-A click on the ghost without a drag hides or shows the bubble. To go to the pane that waits, `C-a G` opens `waits` in a popup, and Enter there runs `ph focus`.
+ph answers a wrong line with `ok` false and the reason in `err`. The feed prints that to its error output, which ph keeps in `plugins-data/phamiliar/feed.log`.
 
-Why: ph lets a plugin move you to another pane only after you typed in the plugin's own pane. That rule is good, so the plugin does not go round it.
+Why: a refused picture is else only a ghost that doesn't show.
 
-## The window is built on the first start
+## Three tests need no window, and one trial does
 
-The feed compiles `Mascot.swift` with `/usr/bin/swiftc` into `plugins-data/phamiliar/Mascot` when that is missing or older than the source, and the entry says `is built` meanwhile.
+- `plugins/phamiliar/check` is what `ph plugins test phamiliar` runs. The feed runs for 12 seconds in a ph that nobody sees, and ph has refused nothing of it.
+- `tests/refused` gives the feed a picture that ph refuses, and looks for the reason in its errors.
+- `tests/clean` tries `make clean` on a copy.
+- `plugins/try.py` is `make try`: a real Ghostty window behind the others, with a drag, a drop, jokes and pictures of it all. It needs a screen.
 
-Why: no binary is kept in git, and Apple's command line tools are all that is needed.
-
-## The test needs no window
-
-`plugins/phamiliar/check` is what `ph plugins test phamiliar` runs, in a ph of its own that nobody sees: a stand-in reports itself blocked, the entry and `waits.txt` say so, `C-a G` and Enter go to its pane, and after the answer it is quiet. `plugins/try.py` does the same in a real Ghostty window and looks at the window of the ghost too. It needs a screen.
-
-Why: the part that decides what the ghost says can be checked anywhere. Only the look needs a screen.
+Why: whether ph takes the lines can be checked anywhere. How the ghost looks can only be seen in a picture of a window.
