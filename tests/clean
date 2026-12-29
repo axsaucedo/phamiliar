@@ -1,0 +1,16 @@
+#!/bin/sh
+# make clean, tried on a copy of the Makefile in a folder of its own and never on this one: what make wrote goes, and what somebody else keeps in tmp stays.
+D=$(cd "$(dirname "$0")/.." && pwd)
+mkdir -p "$D/tmp" && T=$(mktemp -d "$D/tmp/clean copy.XXXXXX") || exit 1
+trap 'rm -rf "$T"' EXIT
+wrong() { echo "WRONG make clean: $1" >&2; exit 1; }
+cp "$D/Makefile" "$T" && cd "$T" || exit 1
+mkdir -p tmp/ph/plugins tmp/shots tmp/bin tmp/p tmp/film spikes/__pycache__ plugin tmp/kinds
+echo mine > plugin/file; ln -s "$T/plugin" tmp/ph/plugins/phamiliar
+for f in tmp/note.md tmp/kinds/trial.txt tmp/window-place.txt; do echo "dear to someone" > "$f"; done
+make clean > /dev/null || wrong "it failed"
+for f in tmp/note.md tmp/kinds/trial.txt tmp/window-place.txt plugin/file; do [ -s "$f" ] || wrong "$f is gone"; done
+for f in tmp/ph tmp/shots tmp/bin tmp/p tmp/film spikes/__pycache__; do [ ! -e "$f" ] || wrong "$f is still there"; done
+rm -r tmp/note.md tmp/kinds tmp/window-place.txt
+make clean > /dev/null && [ ! -e tmp ] || wrong "an empty tmp is still there"
+echo "ok    make clean leaves what make did not write"

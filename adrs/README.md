@@ -34,7 +34,7 @@ There is no server and no port. The state is four small files in `plugins-data/p
 | `make test` | the plugin's own test, in a ph of its own that nobody sees |
 | `make try` | the plugin in a real Ghostty window behind the others, which needs a screen |
 | `make film` | draws `docs/film.svg` again |
-| `make clean` | removes `tmp/` |
+| `make clean` | removes what make wrote into `tmp/`, and leaves all else there |
 
 ## Where things are
 
@@ -43,5 +43,6 @@ There is no server and no port. The state is four small files in `plugins-data/p
 | `plugins/phamiliar/` | the plugin, and the 24 frames of the ghost in `plugins/phamiliar/ghost/` |
 | `plugins/try.py` | the plugin tried in a real window |
 | `spikes/` | the five routes of the research, and the stage and tools they share |
+| `tests/` | the check of `make clean` |
 | `docs/` | the findings, the two proposals for ph, pictures, and the film with its script |
 | `.github/adrs/001-mascot/` | the design record of the research |
