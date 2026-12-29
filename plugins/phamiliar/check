@@ -10,7 +10,7 @@ long() { perl -e 'print "\xc3\xa9" x shift' "$1"; }
 "$PH_BIN" phamiliar "$(long 400)" && [ "$(cat "$D/say.txt")" = "$(long 300)" ] || exit 1  # a letter of two bytes is one, and is never cut in half
 "$PH_BIN" phamiliar "-5 tests failed" || exit 1
 "$PH_BIN" phamiliar -h | grep -q WORDS && [ "$(cat "$D/say.txt")" = "-5 tests failed" ] || exit 1
-P=$("$PH_BIN" new --no-focus -n release /bin/sh -c 'printf "\033]7501;state=blocked:app=demo:kind=permission:msg=$(printf "push the tag?" | base64)\033\\"; until [ -e "$PH_DIR/answered" ]; do sleep 0.2; done; printf "\033]7501;state=working:app=demo\033\\"; exec cat')
+P=$("$PH_BIN" new --no-focus -n release /bin/sh -c 'printf "\033]7501;state=blocked:app=demo:kind=permission:msg=$(printf "push the tag?" | base64)\033\\"; until [ -e "$PH_DIR/answered" ]; do sleep 0.1; done; printf "\033]7501;state=working:app=demo\033\\"; exec cat')
 says "1 waiting"
 grep -q 'needs you: push the tag?' "$D/waits.txt" || exit 1
 "$PH_BIN" press "C-a G" || exit 1
@@ -18,13 +18,13 @@ V=$("$PH_BIN" ls --json | jq -r '.[] | select(.tab_name == "popup") | .pane')
 "$PH_BIN" wait "$V" --text 'push the tag?' --timeout 5 || exit 1
 "$PH_BIN" send "$V" --key Enter
 until "$PH_BIN" ls --json | jq -e --arg p "$P" 'any(.[]; .pane == $p and .focused)' > "$PH_DIR/null"; do sleep 0.2; done
-: > "$PH_DIR/answered"  # ph lets only the person's keyboard answer a permission, so the stand-in looks for this file
+touch "$PH_DIR/answered"  # ph lets no program type an answer into a pane that asks
 says quiet
 [ ! -s "$D/waits.txt" ] || exit 1
 # The list prints words that a stranger's program chose. A stand-in for ph hands it an escape code, and none may reach the terminal.
 cat > "$PH_DIR/fake" <<'END'
 #!/bin/sh
-printf '%s' '[{"group": "holds", "who": "demo", "message": "push\u001b]0;taken\u0007 it", "kind": "question", "pane": "p9"}]'
+printf '%s' '[{"group": "holds", "who": "demo", "message": "push\u001b]0;taken\u0007 it\u007f\u009b31m\u0085, for Zoe\u0308", "kind": "question", "pane": "p9"}]'
 END
 chmod +x "$PH_DIR/fake"
 PH_BIN="$PH_DIR/fake" PH_PLUGIN=phamiliar /usr/bin/python3 - "$(dirname "$0")/waits" <<'END'
@@ -35,5 +35,5 @@ p = subprocess.Popen([sys.argv[1]], stdin=theirs, stdout=theirs)
 seen = b""
 while b"q ends" not in seen: seen += os.read(ours, 65536)
 p.kill()
-sys.exit(not (b"taken it" in seen and b"\x1b]0;" not in seen and b"\x07" not in seen))
+sys.exit(not (b"taken it31m, for Zoe" in seen and b"\x7f" not in seen and b"\xc2\x9b" not in seen and b"\xc2\x85" not in seen and b"\x1b]0;" not in seen and b"\x07" not in seen))
 END
