@@ -1,6 +1,6 @@
 # Proposed research: a mascot that hovers in ph
 
-Approved under the owner's mandate, line 1, by the master session on 2026-12-26: it downloads nothing and spends nothing.
+Approved on 2026-12-26: it downloads nothing and spends nothing.
 
 ## The question
 
@@ -8,7 +8,7 @@ Can a small friendly ghost float over the panes of ph, say things in a bubble of
 
 ## What we know before we begin
 
-- The figure is settled. On 2026-12-26 at 16:13 UTC the owner chose ghost A, the glider, in the branding notes of ph. Every spike uses it, so that he compares routes and not drawings.
+- The figure is settled. The owner chose ghost A, the glider, in the branding notes of ph. Every spike uses it, so that he compares routes and not drawings.
 - ph passes a picture on only when characters stand for it in the pane's cells. Such a picture replaces the text under it, and it cannot leave its pane.
 - ph has one popup at a time. It takes the keys, and it dims what is behind it.
 - Ghostty itself can lay a picture over text at any pixel, without touching the text. Only ph in between refuses that.
