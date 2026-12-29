@@ -1,78 +1,193 @@
 #!/usr/bin/python3
-"""Keeps the ghost over the window of this ph, and tells it who waits. ph starts it and ends it, and the ghost with it."""
-import json, os, pathlib, subprocess, threading, time
+"""A ghost that flies over the panes, as a feed of ph. It can be dragged. Now and then it pulls a face at what happens, and rarely it
+tells a joke of jokes.txt. It names nobody, asks for nothing, and a click on it only surprises it. ph shows one picture where this
+says, and hides it by itself while anything asks. MASCOT_HURRY=20 makes it 20 times as restless, to look at it."""
+import base64, json, math, os, pathlib, queue, random, subprocess, sys, threading, time
 
 HERE = pathlib.Path(__file__).resolve().parent
-PH, DATA = os.environ["PH_BIN"], pathlib.Path(os.environ["PH_DIR"]) / "plugins-data" / os.environ["PH_PLUGIN"]
-WINDOW, SOURCE, WAITS = DATA / "Mascot", HERE / "Mascot.swift", DATA / "waits.txt"
+PLACE = pathlib.Path(os.environ["PH_DIR"]) / "plugins-data" / os.environ["PH_PLUGIN"] / "place.json"
+HURRY = float(os.environ.get("MASCOT_HURRY") or 1)
+STEP, WIDE, HIGH = 1 / 20, 10, 5
+SHAPES = json.loads((HERE / "ghost/shapes.json").read_text())
+PICTURES = {n: base64.b64encode((HERE / f"ghost/{n}.png").read_bytes()).decode() for n in SHAPES}
+JOKES = [l for l in (HERE / "jokes.txt").read_text().splitlines() if l]
+# How long until it does each again, in seconds. It stays nowhere for longer than a trip is away, so it covers no text for long.
+AGAIN = {"blink": (4, 9), "trip": (20, 45), "joke": (1500, 3600)}
 
-
-def out(*argv):
-    return subprocess.run(argv, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True).stdout
-
-
-def client():
-    """A window of this ph: the process of ph in it, and its Ghostty. ph does not say, so we look who is at the other end of its socket."""
-    ends, peers, pid, end = set(), [], 0, ""
-    for l in out("/usr/sbin/lsof", "-nP", "-a", "-U", "-c", "ph", "-F", "pdn").splitlines():
-        if l[0] == "p": pid = int(l[1:])
-        elif l[0] == "d": end = l[1:]
-        elif l[0] == "n" and l[1:].startswith("->"): peers.append((pid, l[3:]))
-        elif l[0] == "n" and os.path.realpath(l[1:]) == os.path.realpath(os.environ["PH_SOCK"]): ends.add(end)
-    up = {int(p): (int(pp), c) for p, pp, c in (l.split(None, 2) for l in out("/bin/ps", "-axo", "pid=,ppid=,comm=").splitlines())}
-    for pid, end in peers:
-        at = pid
-        while end in ends and at in up:
-            if up[at][1].endswith("/MacOS/ghostty"): return pid, at
-            at = up[at][0]
-
-
-def alive(pid):
-    try: os.kill(pid, 0)
-    except OSError: return False
-    return True
+ph = subprocess.Popen([os.environ["PH_BIN"], "feed", os.environ["PH_PLUGIN"]], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
+happens, stir = queue.Queue(), threading.Event()  # stir: it is taken, or the panes are others, so what it does ends
+try:
+    home = [min(1.0, max(0.0, float(v))) for v in json.loads(PLACE.read_text())]
+    home = home[0], home[1]
+except (OSError, ValueError, TypeError, IndexError):
+    home = 1.0, 0.0  # as shares of the way that it has
+x, y, side, due, panes, grab, last = 0, 0, "l", {}, [], None, ""
 
 
 def hear():
-    global rows
+    """What it reacts to: that it is moved, that an agent has finished or broken off, and that a pane is new."""
+    was, begun = {}, time.time()
     for line in ph.stdout:
         e = json.loads(line)
-        if e.get("event") == "waiting":
-            rows = [r for r in e["rows"] if r["group"] == "holds"]  # not what is only finished, or broke off
-            news.set()
+        what, pane, state = e.get("event"), e.get("pane"), e.get("state")
+        if what == "float":
+            if e["is"] in ("held", "among"): stir.set()
+            happens.put((e["is"], e.get("panes") or e.get("at")))
+        elif what in ("opened", "state"):
+            if what == "opened" and time.time() - begun > 5:
+                happens.put(("new", None))
+            elif was.get(pane) == "working" and state in ("done", "idle", "error"):
+                happens.put(("broken" if state == "error" else "finished", None))
+            was[pane] = state
+        elif "error" in e:
+            print(e["error"], file=sys.stderr, flush=True)
     os._exit(1)  # ph has gone
 
 
-DATA.mkdir(parents=True, exist_ok=True)
-WAITS.write_text("")
-ph = subprocess.Popen([PH, "feed", os.environ["PH_PLUGIN"]], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
-rows, news = [], threading.Event()
-news.set()
+def say(picture, shape, at):
+    """The picture itself only when it is another one than before."""
+    global last
+    print(json.dumps({"op": "float", "picture": "" if picture == last else picture, "shape": shape, "place": [round(at, 3), round(y, 3)]}), file=ph.stdin, flush=True)
+    last = picture
+
+
+def show(name="0"):
+    say(PICTURES[side + name], SHAPES[side + name], x)
+
+
+def field():
+    """All that the panes in front cover: its corner, and the way it has in there."""
+    left, top = min(p[0] for p in panes), min(p[1] for p in panes)
+    return left, top, max(1, max(p[0] + p[2] for p in panes) - left - WIDE), max(1, max(p[1] + p[3] for p in panes) - top - HIGH)
+
+
+def inside(tx, ty):
+    """The nearest place that is wholly inside of one pane, and that pane. A row is twice as far as a column."""
+    roomy = [p for p in panes if p[2] >= WIDE and p[3] >= HIGH] or panes
+    spots = [((round(min(max(tx, p[0]), max(p[0], p[0] + p[2] - WIDE))), round(min(max(ty, p[1]), max(p[1], p[1] + p[3] - HIGH)))), p) for p in roomy]
+    return min(spots, key=lambda s: (s[0][0] - tx) ** 2 + 4 * (s[0][1] - ty) ** 2)
+
+
+def at_share(sx, sy):
+    left, top, w, h = field()
+    return inside(left + sx * w, top + sy * h)[0]
+
+
+def face(name, secs):
+    """Until its time is over, or something else is."""
+    show(name)
+    stir.wait(secs)
+    if not stir.is_set():
+        show()
+
+
+def joke():
+    """In its bubble, at the side where its pane has room for that. With no room it says nothing."""
+    pane = inside(x, y)[1]
+    left, right = x - pane[0], pane[0] + pane[2] - x - WIDE
+    to = "l" if left > right else "r"
+    try:
+        said = subprocess.run([HERE / "say", HERE / f"ghost/{to}-happy.png", to, random.choice(JOKES)], capture_output=True, text=True, timeout=10, check=True).stdout.split()
+    except (OSError, subprocess.SubprocessError) as e:
+        return print("no joke:", e, file=sys.stderr, flush=True)
+    more = int(said[0]) - WIDE
+    if more > max(left, right) or stir.is_set():
+        return
+    clear = "." * more
+    say(said[1], [clear + r if to == "l" else r + clear for r in SHAPES[to + "-happy"]], x - more if to == "l" else x)
+    stir.wait(8)
+    if not stir.is_set():
+        show()
+
+
+def fly(tx, ty):
+    """In a bow, slow at both ends."""
+    global x, y, side
+    fx, fy = x, y
+    left, top, w, h = field()
+    side = "r" if tx > fx else "l"
+    steps = max(8, round(math.hypot((tx - fx) / w, (ty - fy) / h / 2) * 5 / STEP))
+    for i in range(1, steps + 1):
+        if stir.wait(STEP):
+            return
+        t = i / steps
+        s = t * t * (3 - 2 * t)
+        x, y = fx + (tx - fx) * s, max(top, fy + (ty - fy) * s - 0.12 * h * math.sin(math.pi * t))
+        if i == steps:
+            x, y = tx, ty
+        show(str(i // 4 % 4))
+
+
+def hop():
+    global y
+    at, way = y, 2 if y < 4 else -2
+    for up in (0.5, 1, 0.5, 0, 0.5, 1, 0.5, 0):
+        y = at + way * up
+        show("-happy")
+        if stir.wait(0.1):
+            break
+    y = at
+
+
+def trip():
+    """Somewhere round the place where it was let go."""
+    near = lambda at, far: min(1, max(0, at + random.uniform(-far, far)))
+    fly(*at_share(near(home[0], 0.35), near(home[1], 0.3)))
+
+
+def react(what, at):
+    global x, y, home, panes, grab
+    if what == "among":
+        new, panes = not panes, at
+        x, y = at_share(*home) if new else (x, y)
+        to = inside(x, y)[0]
+        show() if to == (x, y) or grab else fly(*to)
+    elif what == "held":
+        grab = at[0] - x, at[1] - y, at
+        show("-wow")
+    elif what in ("moved", "dropped") and grab:
+        poked = what == "dropped" and at == grab[2]
+        if not poked:
+            x, y, grab = at[0] - grab[0], at[1] - grab[1], (grab[0], grab[1], None)
+        if what == "moved":
+            return show("-wow")
+        grab = None
+        if poked:
+            return face("-wow", 1)
+        x, y = inside(x, y)[0]
+        left, top, w, h = field()
+        home = (x - left) / w, (y - top) / h
+        PLACE.write_text(json.dumps(home))
+        due["trip"] = time.time() + 60 / HURRY  # it stays a while where they want it
+        face("-dizzy", 1.5)
+    elif grab or not panes:
+        pass
+    elif time.time() > due.get("react", 0) and random.random() < 0.5 * HURRY:  # now and then, or it would be a signal
+        due["react"] = time.time() + 120 / HURRY
+        if what == "finished":
+            hop()
+            face("-happy", 2)
+        else:
+            face("-wow" if what == "broken" else "-blink", 1.5)
+
+
+def soon(what):
+    due[what] = time.time() + random.uniform(*AGAIN[what]) / (1 if what == "blink" else HURRY)
+
+
 threading.Thread(target=hear, daemon=True).start()
-if not WINDOW.exists() or WINDOW.stat().st_mtime < SOURCE.stat().st_mtime:
-    print(json.dumps({"op": "entry", "text": "is built"}), file=ph.stdin, flush=True)
-    subprocess.run(["/usr/bin/swiftc", "-O", SOURCE, "-o", WINDOW], check=True)
-env = {**os.environ, "MASCOT_GHOST": str(HERE / "ghost"), "MASCOT_SAY": str(DATA / "say.txt"), "MASCOT_WAITS": str(WAITS), "MASCOT_AT": str(DATA / "place.txt")}
-window, mine, look, said, shown = None, 0, 0, "", ""
+for what in AGAIN:
+    soon(what)
+due["joke"] = time.time() + random.uniform(120, 300) / HURRY  # the first one sooner
+show()  # ph then says where the panes are
 while True:
-    if news.wait(1):
-        news.clear()
-        now = rows
-        text = f"{now[0]['who']} needs you: {now[0]['message'] or now[0]['kind']}"[:300] if now else ""
-        if len(now) > 1: text += f" (and {len(now) - 1} more)"
-        if text != said:
-            said = text
-            WAITS.write_text(text)
-        entry = f"{len(now)} waiting" if now else "quiet"
-        if entry != shown:
-            shown = entry
-            print(json.dumps({"op": "entry", "text": entry}), file=ph.stdin, flush=True)
-    hidden = (DATA / "hidden").exists()
-    if window and (hidden or window.poll() is not None or not alive(mine)):
-        window.kill(); window.wait(); window = None
-    if not window and not hidden and time.time() > look:
-        look = time.time() + 3
-        found = client()
-        if found:
-            mine, ghostty = found
-            window = subprocess.Popen([WINDOW, "--pid", str(ghostty)], env=env)
+    what = min(AGAIN, key=due.get)
+    try:
+        did = happens.get(timeout=None if grab or not panes else max(0, due[what] - time.time()))
+        stir.clear()
+        react(*did)
+        continue
+    except queue.Empty:
+        pass
+    {"blink": lambda: face("-blink", 0.15), "trip": trip, "joke": joke}[what]()
+    soon(what)

@@ -1,0 +1,30 @@
+#!/usr/bin/osascript -l JavaScript
+// The ghost with a bubble beside it, as a PNG in base64: say GHOST.png l|r TEXT. The bubble is at that side of it. It is drawn
+// in points of 20 by 40 for a cell, as the ghost is. The first line of what it prints is how many cells wide it is.
+ObjC.import('AppKit')
+function run([ghost, side, text]) {
+  const lines = ['']
+  for (const w of text.split(' ')) {
+    const l = lines[lines.length - 1]
+    if (l && (l + ' ' + w).length > 28) lines.push(w); else lines[lines.length - 1] = l ? l + ' ' + w : w
+  }
+  const color = (r, g, b, a) => $.NSColor.colorWithSRGBRedGreenBlueAlpha(r / 255, g / 255, b / 255, a)
+  const shadow = (c, far) => { const s = $.NSShadow.alloc.init; s.shadowColor = c; s.shadowBlurRadius = far; s.shadowOffset = { width: 0, height: 0 }; return s }
+  const font = $.NSFont.fontWithNameSize('Menlo-Bold', 31), high = 40
+  const look = $({ NSFont: font, NSColor: color(255, 255, 255, 1), NSShadow: shadow(color(20, 0, 40, 1), 6) })
+  const wide = Math.max(...lines.map(l => $(l).sizeWithAttributes(look).width))
+  const cols = Math.ceil((200 + wide + 60) / 20), W = cols * 20, H = 200
+  const rep = $.NSBitmapImageRep.alloc.initWithBitmapDataPlanesPixelsWidePixelsHighBitsPerSampleSamplesPerPixelHasAlphaIsPlanarColorSpaceNameBytesPerRowBitsPerPixel(null, W, H, 8, 4, true, false, $.NSCalibratedRGBColorSpace, 0, 0)
+  $.NSGraphicsContext.setCurrentContext($.NSGraphicsContext.graphicsContextWithBitmapImageRep(rep))
+  const left = side == 'l', bw = W - 200 - 12, bh = lines.length * high + 32, x = left ? 12 : 200, y = (H - bh) / 2 + 10
+  const p = $.NSBezierPath.bezierPathWithRoundedRectXRadiusYRadius({ origin: { x, y }, size: { width: bw, height: bh } }, 20, 20)
+  // ph's neon, 184 44 255: deep and half clear as the ground, and bright round it.
+  color(100, 12, 164, 0.68).setFill; p.fill
+  $.NSGraphicsContext.saveGraphicsState
+  shadow(color(184, 44, 255, 1), 10).set
+  color(200, 90, 255, 1).setStroke; p.lineWidth = 3; p.stroke
+  $.NSGraphicsContext.restoreGraphicsState
+  lines.forEach((l, i) => $(l).drawAtPointWithAttributes({ x: x + 22, y: y + bh - 16 - (i + 1) * high + 2 }, look))
+  $.NSImage.alloc.initWithContentsOfFile(ghost).drawInRect({ origin: { x: left ? W - 200 : 0, y: 0 }, size: { width: 200, height: 200 } })
+  return cols + '\n' + ObjC.unwrap(rep.representationUsingTypeProperties($.NSBitmapImageFileTypePNG, $({})).base64EncodedStringWithOptions(0))
+}

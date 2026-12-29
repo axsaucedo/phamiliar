@@ -1,6 +1,7 @@
 """A ph and a Ghostty window of our own to try a spike in. Nothing of your own ph is used but its two shader files, which are read.
-The window opens behind the others and is closed by its process id. FRONT=1 opens it in front, for a person who wants to try it."""
-import json, os, pathlib, shutil, signal, subprocess, sys, time
+The window opens behind the others, never in front, and is closed by its process id: also when the script is cut (tools/guard.py),
+and after WINDOW_SECS, 60 if not said."""
+import json, os, pathlib, shutil, signal, subprocess, sys, tempfile, time
 
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parent
@@ -27,10 +28,12 @@ def tool(name):
     return str(b)
 
 
+for cut in (signal.SIGTERM, signal.SIGHUP): signal.signal(cut, lambda n, _: sys.exit(128 + n))  # so that a finally runs
+
+
 class Stage:
     def __init__(self, name, wrap=(), cols=130, rows=40, relay=True, plugin=None):
-        self.dir = ROOT / "tmp" / name
-        shutil.rmtree(self.dir, ignore_errors=True)
+        self.dir = pathlib.Path(tempfile.mkdtemp(prefix=f"ghost-{name}-", dir="/private/tmp"))
         (self.dir / "home/stores").mkdir(parents=True)
         (self.dir / "room").mkdir()
         if plugin:  # as a person would put it there: a link to its folder
@@ -38,7 +41,10 @@ class Stage:
             (self.dir / "home/.ph/plugins" / plugin.name).symlink_to(plugin)
         self.say = self.dir / "say.txt"
         self.set = {"HOME": self.dir / "home", "PH_SOCK": self.dir / "s", "PH_DIR": self.dir / "home/.ph", "PH_STORES": self.dir / "home/stores", "PH_DEFAULT_CMD": "/bin/sh", "SHELL": "/bin/sh",
-                    "PS1": "$ ", "LANG": "en_US.UTF-8", "PATH": "/usr/bin:/bin", "MASCOT_SAY": self.say, "MASCOT_PLACE": self.dir / "place.txt", **{k: v for k, v in os.environ.items() if k in ("MASCOT_REST",)}}
+                    "PS1": "$ ", "LANG": "en_US.UTF-8", "PATH": "/usr/bin:/bin", "MASCOT_SAY": self.say, "MASCOT_HURRY": os.environ.get("MASCOT_HURRY", "1"),
+                    # Nothing of it reaches your screen or your Mac, and there is no phantom in it.
+                    "PH_NOTIFY_DRY": self.dir / "banners", "PH_CAFFEINATE": "/usr/bin/true", "PH_NO_PHANTOM": "1", "PH_LOAD_FILE": self.dir / "load", "PH_LOGIN_FILE": self.dir / "login",
+                    **({"PH_EDITOR_BIN": os.environ["EDITOR_BIN"]} if "EDITOR_BIN" in os.environ else {}), "MASCOT_PLACE": self.dir / "place.txt", **{k: v for k, v in os.environ.items() if k in ("MASCOT_REST",)}}
         self.set = {k: str(v) for k, v in self.set.items()}
         self.env = self.set | {"TERM": "xterm-ghostty"}
         self.gh, self.wid = None, None
@@ -56,14 +62,15 @@ class Stage:
         return r.stdout.strip()
 
     def window(self):
-        run, conf, look = self.dir / "run.sh", self.dir / "ghostty.conf", pathlib.Path.home() / ".ph/ghostty.conf"
+        run, conf, look = self.dir / "run.sh", self.dir / "ghostty.conf", pathlib.Path(os.environ.get("LOOK") or pathlib.Path.home() / ".ph/ghostty.conf")
         argv = ([sys.executable, HERE / "tools/relay.py", self.dir / "hand"] if self.relay else []) + self.wrap + [PH, "attach"]
         run.write_text("for v in $(env | sed -n 's/^\\(PH_[A-Z_]*\\)=.*/\\1/p'); do [ $v = PH_SHADER ] || unset $v; done\n"
                        + "".join(f"export {k}='{v}'\n" for k, v in self.set.items()) + "exec " + " ".join(f"'{a}'" for a in argv) + f" 2> '{self.dir}/window.err'\n")
         shader = self.shader if hasattr(self, "shader") else "".join(l + "\n" for l in look.read_text().splitlines() if l.startswith(("custom-shader", "env = PH_SHADER"))) if look.exists() else ""
-        conf.write_text(CONF + shader + f"window-width = {self.cols}\nwindow-height = {self.rows}\ncommand = direct:/bin/sh {run}\n")
-        g = [] if os.environ.get("FRONT") else ["-g"]
-        subprocess.run(["open", *g, "-n", "-a", "Ghostty", str(self.dir / "room"), "--args", "--config-default-files=false", f"--config-file={conf}"], check=True)
+        mine = pathlib.Path(os.environ["EXTRA"]).read_text() if "EXTRA" in os.environ else ""  # more lines for its settings, such as a theme
+        conf.write_text(CONF + mine + shader + f"window-width = {self.cols}\nwindow-height = {self.rows}\ncommand = direct:/bin/sh {run}\n")
+        subprocess.Popen([sys.executable, HERE / "tools/guard.py", str(os.getpid()), os.environ.get("WINDOW_SECS", "60"), conf, str(self.daemon.pid)], start_new_session=True, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        subprocess.run(["open", "-g", "-n", "-a", "Ghostty", str(self.dir / "room"), "--args", "--config-default-files=false", f"--config-file={conf}"], check=True)
         for _ in range(150):
             time.sleep(0.1)
             pid = subprocess.run(["pgrep", "-f", f"MacOS/ghostty.*{conf}"], capture_output=True, text=True).stdout.split()

@@ -17,7 +17,7 @@ def png(im):
 
 @functools.cache
 def ghost(n, side):
-    return Image.open(HERE.parents[1] / f"plugins/phamiliar/ghost/{n:02}.png").convert("RGBA").resize((side, side), Image.LANCZOS)
+    return Image.open(HERE.parents[1] / f"spikes/frames/{n:02}.png").convert("RGBA").resize((side, side), Image.LANCZOS)
 
 
 def wrapped(text, font, wide):
