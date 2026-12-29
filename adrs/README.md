@@ -43,5 +43,6 @@ There is no server and no port. The state is four small files in `plugins-data/p
 | `plugins/phamiliar/` | the plugin, and the 24 frames of the ghost in `plugins/phamiliar/ghost/` |
 | `plugins/try.py` | the plugin tried in a real window |
 | `spikes/` | the five routes of the research, and the stage and tools they share |
+| `tests/` | the check of `make clean` |
 | `docs/` | the findings, the two proposals for ph, pictures, and the film with its script |
 | `.github/adrs/001-mascot/` | the design record of the research |

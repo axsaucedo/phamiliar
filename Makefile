@@ -27,6 +27,7 @@ window: ## the ghost without ph, over the front window of Ghostty; Ctrl C ends i
 	@spikes/window/run
 
 test: ## the plugin's own test, in a ph of its own that nobody sees
+	@tests/clean
 	@mkdir -p tmp/ph/plugins
 	@ln -sfn "$(CURDIR)/plugins/phamiliar" tmp/ph/plugins/phamiliar
 	@PH_DIR="$(CURDIR)/tmp/ph" ph plugins test phamiliar
