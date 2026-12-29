@@ -1,0 +1,15 @@
+#!/bin/sh
+# What ph refuses lands in the feed's errors. A copy of the plugin has pictures that are too large, in a ph of its own that nobody sees.
+D=$(cd "$(dirname "$0")/.." && pwd)
+mkdir -p "$D/tmp" && T=$(mktemp -d "$D/tmp/refused.XXXXXX") || exit 1
+trap 'rm -rf "$T"' EXIT
+mkdir "$T/plugins" && cp -R "$D/plugins/phamiliar" "$T/plugins/" || exit 1
+# ph reads only the head of a picture: here 1000 by 1000, and 200000 pixels are the most.
+for f in "$T"/plugins/phamiliar/ghost/*.png; do printf '\211PNG\r\n\032\n\0\0\0\rIHDR\0\0\003\350\0\0\003\350' > "$f"; done
+cat > "$T/plugins/phamiliar/check" <<'END'
+#!/bin/sh
+for i in $(seq 50); do grep -q 'a float needs picture' "$PH_DIR/plugins-data/phamiliar/feed.log" && exit 0; sleep 0.1; done
+echo "ph refused: $("$PH_BIN" plugins --json | jq -r '.[0].refused')"; exit 1
+END
+PH_DIR="$T" ph plugins test phamiliar > "$T/said" 2>&1 || { cat "$T/said" >&2; echo "WRONG a refused float is not in the feed's errors" >&2; exit 1; }
+echo "ok    a refused float is in the feed's errors"

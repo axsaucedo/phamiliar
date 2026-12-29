@@ -39,8 +39,8 @@ def hear():
             elif was.get(pane) == "working" and state in ("done", "idle", "error"):
                 happens.put(("broken" if state == "error" else "finished", None))
             was[pane] = state
-        elif "error" in e:
-            print(e["error"], file=sys.stderr, flush=True)
+        elif "err" in e:
+            print(e["err"], file=sys.stderr, flush=True)
     os._exit(1)  # ph has gone
 
 
