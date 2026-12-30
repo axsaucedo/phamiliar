@@ -1,6 +1,6 @@
 """A ph and a Ghostty window of our own to try a spike in. Nothing of your own ph is used but its two shader files, which are read.
 The window opens behind the others and is closed by its process id. FRONT=1 opens it in front, for a person who wants to try it."""
-import json, os, pathlib, shutil, signal, subprocess, sys, time
+import os, pathlib, shutil, signal, subprocess, sys, time
 
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parent

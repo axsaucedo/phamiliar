@@ -2,7 +2,7 @@
 """What a program inside a pane of ph can do with the kitty graphics protocol. It fills its pane with text, asks for a picture that
 floats, shows what ph answers, and then takes the way ph allows: characters that stand for the picture, which take the text's place.
 Drag the ghost with the mouse; words come from the same file as elsewhere; q ends it."""
-import base64, fcntl, os, pathlib, re, select, struct, sys, termios, time, tty
+import base64, fcntl, os, pathlib, re, select, struct, sys, termios, tty
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent / "common"))
 import draw
 SAY = pathlib.Path(os.environ.get("MASCOT_SAY", draw.HERE.parents[1] / "tmp/say.txt"))
@@ -24,7 +24,7 @@ cw, ch = w // cols or 16, h // rows or 33
 out("\x1b[?1049h\x1b[?25l\x1b[?1002h\x1b[?1006h")
 side = (10, 5)
 at, hold, said = [cols - 14, rows - 7], None, ""
-out(f"\x1b_Ga=T,f=24,s=1,v=1,i=9,z=5,C=1;AAAA\x1b\\")
+out("\x1b_Ga=T,f=24,s=1,v=1,i=9,z=5,C=1;AAAA\x1b\\")
 answer = b""
 while select.select([0], [], [], 0.5)[0]: answer += os.read(0, 4096)
 answer = (re.search(rb"\x1b_G([^\x1b]*)", answer) or [b"", b"nothing"])[1].decode()
