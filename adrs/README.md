@@ -32,6 +32,8 @@ There is no server and no port. The state is four small files in `plugins-data/p
 | `make run` | links the plugin into your ph and starts it |
 | `make window` | the ghost without ph, over the front window of Ghostty |
 | `make test` | the plugin's own test, in a ph of its own that nobody sees |
+| `make test-all` | every test that needs no screen, to the end, and how many passed. Before a merge |
+| `make lint` | looks for mistakes in Python, shell, Swift and JavaScript. It needs ruff, shellcheck and node, which the plugin doesn't |
 | `make try` | the plugin in a real Ghostty window behind the others, which needs a screen |
 | `make film` | draws `docs/film.svg` again |
 | `make clean` | removes what make wrote into `tmp/`, and leaves all else there |
