@@ -8,7 +8,7 @@ A small ghost that flies over the panes of [ph](https://github.com/axsaucedo/pha
 
 ## What you need
 
-- **A ph whose feeds have `float`.** ph itself draws the ghost, and a plugin asks for that with this request. On 29 December 2026 the public phactory did not have it yet. `make test` fails with a ph that lacks it.
+- **A ph whose feeds have `float`.** ph itself draws the ghost, and a plugin asks for that with this request. The public phactory has it since 30 December 2026. `make test` fails with an older ph.
 - macOS. The bubble is drawn with what macOS brings. It was built and tested on macOS 27 on Apple silicon only.
 - A terminal that shows pictures in the kitty graphics protocol. It was tested in [Ghostty](https://ghostty.org) only.
 - Apple's command line tools (`xcode-select --install`), for `/usr/bin/python3` and `make`. The plugin uses nothing outside Python's standard library.
