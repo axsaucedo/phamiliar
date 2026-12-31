@@ -1,6 +1,6 @@
 # How the ghost floats in ph
 
-ph draws the ghost itself, and a plugin asks for it with one line of its feed. The state is that of 29 December 2026, when the public [phactory](https://github.com/axsaucedo/phactory) did not have this yet.
+ph draws the ghost itself, and a plugin asks for it with one line of its feed. The public [phactory](https://github.com/axsaucedo/phactory) has this since 30 December 2026.
 
 ```
 {"op":"float","picture":"BASE64 OF A PNG","shape":["....#####.","...#######","..########",".########.","...##.##.."],"place":[80,3]}
