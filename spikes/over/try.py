@@ -39,7 +39,7 @@ with stage.Stage("o", [sys.executable, HERE / "over.py"]) as s:
         # What it costs. The panes print twice a second all the while.
         pid = lambda what: int(subprocess.run(["pgrep", "-f", what], capture_output=True, text=True).stdout.split()[0])
         me = pid(f"over.py {stage.PH} attach")
-        me = max(int(x) for x in subprocess.run(["pgrep", "-f", f"over/over.py"], capture_output=True, text=True).stdout.split())
+        me = max(int(x) for x in subprocess.run(["pgrep", "-f", "over/over.py"], capture_output=True, text=True).stdout.split())
         s.ph("close", build)
         for name, prepare in (("still", lambda: time.sleep(8)), ("moving", lambda: None)):
             prepare()

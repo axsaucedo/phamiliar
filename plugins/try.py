@@ -1,6 +1,6 @@
 """The plugin in a ph and a Ghostty window of our own, behind the others: plugins/try.py OUT_FOLDER. Each line says what was looked at.
 PH_BIN: a ph whose feeds have `float`. LOOK: the ghostty.conf that names its shader. EXTRA: more settings, such as a theme."""
-import json, os, pathlib, subprocess, sys, time
+import os, pathlib, subprocess, sys, time
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE.parent / "spikes")]
 os.environ.setdefault("WINDOW_SECS", "150")

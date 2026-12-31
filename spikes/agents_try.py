@@ -1,5 +1,5 @@
 """agents.py against a ph of our own: a row that is blocked, as a plugin's feed would say it, makes the ghost speak, and closing it ends that."""
-import json, os, pathlib, subprocess, sys, time
+import json, pathlib, subprocess, sys, time
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import stage

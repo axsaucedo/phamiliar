@@ -35,7 +35,7 @@ final class Sink: NSObject, SCStreamOutput {
 nonisolated(unsafe) var stop = false
 let sink = Sink()
 let sem = DispatchSemaphore(value: 0)
-Task {
+_ = Task {
     let content = try await SCShareableContent.excludingDesktopWindows(false, onScreenWindowsOnly: false)
     guard let win = content.windows.first(where: { $0.windowID == wid }) else { print("window not found"); exit(1) }
     let several = wids.count > 1, screen = content.displays.first { $0.frame.contains(CGPoint(x: win.frame.midX, y: win.frame.midY)) } ?? content.displays[0]

@@ -30,6 +30,8 @@ There is no server and no port. The state is `plugins-data/phamiliar/place.json`
 | `make setup` | checks that ph, python3 and jq are there, and installs nothing |
 | `make run` | links the plugin into your ph and starts it |
 | `make test` | the tests, in a ph of their own that nobody sees |
+| `make test-all` | every test that needs no screen, to the end, and how many passed. Before a merge |
+| `make lint` | looks for mistakes in Python, shell, Swift and JavaScript. It needs ruff, shellcheck and node, which the plugin doesn't |
 | `make try` | the plugin in a real Ghostty window behind the others, which needs a screen |
 | `make clean` | removes what make wrote into `tmp/`, and leaves all else there |
 

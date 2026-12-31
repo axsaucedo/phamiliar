@@ -1,7 +1,7 @@
 """A ph and a Ghostty window of our own to try a spike in. Nothing of your own ph is used but its two shader files, which are read.
 The window opens behind the others, never in front, and is closed by its process id: also when the script is cut (tools/guard.py),
 and after WINDOW_SECS, 60 if not said."""
-import json, os, pathlib, shutil, signal, subprocess, sys, tempfile, time
+import os, pathlib, shutil, signal, subprocess, sys, tempfile, time
 
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parent
