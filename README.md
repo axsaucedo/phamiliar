@@ -43,7 +43,7 @@ To take it out again, remove the link `~/.ph/plugins/phamiliar` and type `ph res
 - The ghost floats over all panes, and the text under it stays
 - A click beside it goes to the pane under it. ph gives it the mouse by whole cells, so a clear corner within one of its cells counts as the ghost
 - It rests only inside of one pane, never on the line between two
-- It keeps its place as a share of the panes' room, through a resize
+- Its place is kept as a share of the panes' room, so its trips still go round it after a resize
 - It never has a key, and it goes when ph goes
 - ph hides it while a popup or a list is open, while you select, where the cursor is, and over a pane that asks you something
 
@@ -62,7 +62,7 @@ Before ph could float a picture there were five trials: a picture inside a pane,
 
 | Check | What it does | State |
 |---|---|---|
-| `make test` | three small tests without a window. `make clean` leaves what is not its own, a picture that ph refuses is written down as an error, and the ghost runs for 12 seconds in a ph of its own that refuses nothing of it | passed on 29 December 2026, in 15 seconds |
+| `make test` | four small tests without a window. `make clean` leaves what is not its own, a picture that ph refuses is written down as an error, a click in mid-flight leaves the ghost inside of one pane, and the ghost runs for 12 seconds in a ph of its own that refuses nothing of it | passed on 29 December 2026, in 15 seconds |
 | `make try` | the ghost in a real Ghostty window behind the others: it flies, is dragged, dropped and tells jokes. It checks that the place is kept, that ph refused nothing and that all is closed at the end, and takes pictures for you to look at. It needs `swiftc` | passed on 28 December 2026 by the project's record, and was not run again since. It needs a screen |
 
 Not checked by anything: a real hand, a real agent such as Claude Code or Codex that finishes, a day of use, what it costs in processor time and battery, another terminal than Ghostty, full screen, a second display, and two windows on one ph. That the ghost hides over a pane that asks is ph's part, and no test here looks at it. `adrs/` says how the parts work and why.

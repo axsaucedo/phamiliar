@@ -182,7 +182,7 @@ A terminal without the shader or without pictures shows no ghost and loses nothi
 |---|---|
 | The ghost rests after 6 seconds | `MASCOT_REST=60` before the command of the wrapper |
 | It begins at the bottom right and remembers where you dropped it | delete the file that `MASCOT_PLACE` names for the wrapper, and `tmp/window-place.txt` for the window |
-| Its eyes are dark and not holes, so that no text shows through | `spikes/common/ghost.py` draws it |
+| Its eyes are dark and not holes, so that no text shows through | the trials show the older ghost, whose frames are in `spikes/frames/` |
 | To let a spike speak for the agents of your own ph | run `spikes/agents.py` in a pane. It only listens to `ph feed` |
 
 ## Where to read more

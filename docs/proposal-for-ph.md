@@ -12,7 +12,7 @@ Places in ph's code are as of commit `a3472aac` of 26 December 2026. Look them u
 
 One small ghost floats over all of ph. When something waits for you it says who and what, in one short bubble. You drag it where it does not disturb you, and it stays there. When you have answered, the bubble goes.
 
-The figure is the ghost of this repository, which [spikes/common/ghost.py](../spikes/common/ghost.py) draws.
+The figure is the ghost of this repository, which [spikes/common/ghost.py](../spikes/common/ghost.py) draws for the plugin.
 
 ## 2. How it behaves
 

@@ -55,6 +55,7 @@ Why: a refused picture is else only a ghost that doesn't show.
 ## Three tests need no window, and one trial does
 
 - `plugins/phamiliar/check` is what `ph plugins test phamiliar` runs. The feed runs for 12 seconds in a ph that nobody sees, and ph has refused nothing of it.
+- `tests/click` clicks while the ghost flies over the line between two panes, and looks where it rests.
 - `tests/refused` gives the feed a picture that ph refuses, and looks for the reason in its errors.
 - `tests/clean` tries `make clean` on a copy.
 - `plugins/try.py` is `make try`: a real Ghostty window behind the others, with a drag, a drop, jokes and pictures of it all. It needs a screen.

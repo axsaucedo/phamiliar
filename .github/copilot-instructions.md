@@ -30,7 +30,7 @@ Run everything through `make`, which lists the targets.
 - **Never move the real pointer and never take the focus.** A window of a trial opens behind the others and is closed by its process id. Hands are programs: `hand` and `drag` in `spikes/stage.py`.
 - **A check of the data is not enough for what is seen.** After a change to the ghost, look at a picture of it.
 - **Never weaken, skip or delete a check to make it pass.**
-- **No path of one machine.** Paths come from the place of the file or from the environment. Temporary files go to `tmp/` in the clone.
+- **No path of one machine.** Paths come from the place of the file or from the environment. Temporary files go to `tmp/` in the clone. Only a trial's stage has its folder under `/private/tmp`.
 - **No new dependencies.** The plugin needs only `/usr/bin/python3` with its standard library, and `osascript`, which is part of macOS.
 - **Pictures and films show made-up panes only,** from a stage, never a window that somebody works in.
 - **Commits.** Small, one logical change each, with a conventional subject and a body that says why and how it was verified.
