@@ -1,6 +1,6 @@
 """A ph and a Ghostty window of our own to try a spike in. Nothing of your own ph is used but its two shader files, which are read.
 The window opens behind the others, never in front, and is closed by its process id: also when the script is cut (tools/guard.py),
-and after WINDOW_SECS, 60 if not said."""
+and after WINDOW_SECS, 300 if not said, which is longer than each trial needs."""
 import os, pathlib, shutil, signal, subprocess, sys, tempfile, time
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -69,7 +69,7 @@ class Stage:
         shader = self.shader if hasattr(self, "shader") else "".join(l + "\n" for l in look.read_text().splitlines() if l.startswith(("custom-shader", "env = PH_SHADER"))) if look.exists() else ""
         mine = pathlib.Path(os.environ["EXTRA"]).read_text() if "EXTRA" in os.environ else ""  # more lines for its settings, such as a theme
         conf.write_text(CONF + mine + shader + f"window-width = {self.cols}\nwindow-height = {self.rows}\ncommand = direct:/bin/sh {run}\n")
-        subprocess.Popen([sys.executable, HERE / "tools/guard.py", str(os.getpid()), os.environ.get("WINDOW_SECS", "60"), conf, str(self.daemon.pid)], start_new_session=True, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        subprocess.Popen([sys.executable, HERE / "tools/guard.py", str(os.getpid()), os.environ.get("WINDOW_SECS", "300"), conf, str(self.daemon.pid)], start_new_session=True, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         subprocess.run(["open", "-g", "-n", "-a", "Ghostty", str(self.dir / "room"), "--args", "--config-default-files=false", f"--config-file={conf}"], check=True)
         for _ in range(150):
             time.sleep(0.1)
