@@ -42,6 +42,6 @@ There is no server and no port. The state is `plugins-data/phamiliar/place.json`
 | `plugins/phamiliar/` | the plugin, and the 16 pictures of the ghost in `plugins/phamiliar/ghost/` |
 | `plugins/try.py` | the plugin tried in a real window |
 | `spikes/` | the five routes of the research, and the stage and tools they share |
-| `tests/` | the checks of `make clean` and of what ph refuses |
+| `tests/` | the checks of `make clean`, of what ph refuses and of a click in mid-flight |
 | `docs/` | the findings, how the ghost floats in ph, the proposal of before, and pictures |
 | `.github/adrs/001-mascot/` | the design record of the research |

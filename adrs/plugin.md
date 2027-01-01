@@ -18,7 +18,7 @@ Why: ph has a list of who waits. If the ghost reacted each time, it would be a s
 
 ## It rests only inside of one pane
 
-`inside` finds the nearest place that is wholly in one pane with room for it. It is used after a drag, for the end of each flight and when the panes change. In flight, and while it is held, it may cross the lines.
+`inside` finds the nearest place that is wholly in one pane with room for it. It is used after a drag and a click, for the end of each flight and when the panes change. In flight, and while it is held, it may cross the lines.
 
 Why: ph draws over the lines between panes, so a ghost that rests on one would be cut.
 
