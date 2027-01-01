@@ -1,0 +1,37 @@
+#!/usr/bin/python3
+"""A click in mid-flight does not leave the ghost on the line between two panes. This file is also the ph that the feed talks to,
+since a ph without a window has no mouse: it clicks when the ghost is over the line, and looks where it is 2 seconds later."""
+import json, os, pathlib, queue, subprocess, sys, tempfile, threading, time
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+PANES, WIDE = [[0, 0, 40, 30], [41, 0, 40, 30]], 10  # the ghost is 10 columns wide
+if sys.argv[1:2] != ["feed"]:
+    (ROOT / "tmp").mkdir(exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=ROOT / "tmp") as d:
+        place = pathlib.Path(d) / "plugins-data/phamiliar/place.json"
+        place.parent.mkdir(parents=True)
+        place.write_text("[0.5, 0.5]")
+        # 8 times as restless it flies soon, and the next trip is at least 2.5 seconds away.
+        env = {**os.environ, "PH_DIR": d, "PH_PLUGIN": "phamiliar", "PH_BIN": __file__, "MASCOT_HURRY": "8"}
+        said = subprocess.run([ROOT / "plugins/phamiliar/feed"], env=env, capture_output=True, text=True, timeout=120).stderr
+    print(said, end="")
+    sys.exit("ok  " not in said)
+
+places = queue.Queue()
+threading.Thread(target=lambda: [places.put(json.loads(l)["place"]) for l in sys.stdin], daemon=True).start()
+tell = lambda what, **more: print(json.dumps({"event": "float", "is": what, **more}), flush=True)
+across = lambda x: PANES[0][2] - WIDE < x < PANES[1][0]
+tell("among", panes=PANES)
+was, end = places.get()[0], time.time() + 90
+while time.time() < end:
+    x, y = places.get()
+    if across(x) and 0 < abs(x - was) < 6:
+        tell("held", at=[x + 2, y + 1]), tell("dropped", at=[x + 2, y + 1])
+        end = time.time() + 2
+        while time.time() < end:
+            try: x, y = places.get(timeout=max(0, end - time.time()))
+            except queue.Empty: pass
+        print(f"WRONG it rests across the line, at {x}" if across(x) else "ok    a click in mid-flight leaves the ghost inside of one pane", file=sys.stderr)
+        sys.exit()
+    was = x
+print("WRONG it never flew over the line", file=sys.stderr)

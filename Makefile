@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: help setup run test test-all test-clean test-refused test-plugin lint try clean install start serve tests
+.PHONY: help setup run test test-all test-clean test-refused test-click test-plugin lint try clean install start serve tests
 
 # The folder of your ph. The plugin is linked into its plugins folder.
 PH_DIR ?= $(HOME)/.ph
@@ -22,7 +22,7 @@ run: ## link the plugin into your ph (PH_DIR, ~/.ph) and start it there
 	@ln -sfn "$(CURDIR)/plugins/phamiliar" "$(PH_DIR)/plugins/phamiliar"
 	ph plugins restart phamiliar
 
-test: test-clean test-refused test-plugin ## the tests, in a ph of their own that nobody sees
+test: test-clean test-refused test-click test-plugin ## the tests, in a ph of their own that nobody sees
 
 test-clean:
 	@tests/clean
@@ -30,13 +30,16 @@ test-clean:
 test-refused:
 	@tests/refused
 
+test-click:
+	@tests/click
+
 test-plugin:
 	@mkdir -p tmp/ph/plugins
 	@ln -sfn "$(CURDIR)/plugins/phamiliar" tmp/ph/plugins/phamiliar
 	@PH_DIR="$(CURDIR)/tmp/ph" ph plugins test phamiliar
 
 # Each is played, also when one before it is red. Not in it: make try and the trials in spikes/, which need a screen.
-TESTS := test-clean test-refused test-plugin
+TESTS := test-clean test-refused test-click test-plugin
 test-all: ## every test that needs no screen, to the end, and how many passed: before a merge
 	@ran=0; red=0; for t in $(TESTS); do ran=$$((ran + 1)); $(MAKE) --no-print-directory $$t || { red=$$((red + 1)); echo "RED: $$t"; }; done; \
 	echo "test-all: $$ran ran, $$((ran - red)) passed, $$red failed"; [ $$ran -gt 0 ] && [ $$red = 0 ]

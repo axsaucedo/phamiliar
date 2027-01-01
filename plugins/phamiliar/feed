@@ -153,7 +153,11 @@ def react(what, at):
             return show("-wow")
         grab = None
         if poked:
-            return face("-wow", 1)
+            face("-wow", 1)
+            to = inside(x, y)[0]
+            if to != (x, y) and not stir.is_set():  # the click has stopped it in mid-flight
+                fly(*to)
+            return
         x, y = inside(x, y)[0]
         left, top, w, h = field()
         home = (x - left) / w, (y - top) / h
