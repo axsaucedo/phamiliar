@@ -52,7 +52,7 @@ ph answers a wrong line with `ok` false and the reason in `err`. The feed prints
 
 Why: a refused picture is else only a ghost that doesn't show.
 
-## Three tests need no window, and one trial does
+## Four tests need no window, and one trial does
 
 - `plugins/phamiliar/check` is what `ph plugins test phamiliar` runs. The feed runs for 12 seconds in a ph that nobody sees, and ph has refused nothing of it.
 - `tests/click` clicks while the ghost flies over the line between two panes, and looks where it rests.
